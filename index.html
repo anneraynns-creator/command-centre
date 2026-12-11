@@ -1,0 +1,3073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anne — Command Centre</title>
+<style>
+/* ── RESET & BASE ──────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:              #F7F5F0;
+  --surface:         #FFFFFF;
+  --surface2:        #F0EDE6;
+  --border:          #E2DDD4;
+  --border2:         #C8C2B4;
+  --text:            #1C1A16;
+  --text2:           #6B6457;
+  --text3:           #A49D90;
+
+  --purple:          #6B5FD4;
+  --purple-bg:       #EEEDFB;
+  --purple-text:     #3730A3;
+  --pink:            #C44F7A;
+  --pink-bg:         #FAE8F0;
+  --pink-text:       #7D2550;
+  --green:           #1A8F68;
+  --green-bg:        #E0F4EC;
+  --green-text:      #0A5C42;
+  --amber:           #A8690F;
+  --amber-bg:        #FBF0DC;
+  --amber-text:      #6B420A;
+  --blue:            #2A72C4;
+  --blue-bg:         #E4EFF9;
+  --blue-text:       #174A80;
+  --gray:            #6B6457;
+  --gray-bg:         #F0EDE6;
+  --gray-text:       #3D3A34;
+
+  --radius:          12px;
+  --radius-sm:       8px;
+  --shadow:          0 2px 12px rgba(0,0,0,0.06);
+  --shadow-lg:       0 8px 32px rgba(0,0,0,0.10);
+}
+
+html, body {
+  height: 100%;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── SCROLLBAR ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+/* ── LAYOUT ────────────────────────────────────────────── */
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 0 20px;
+  position: fixed;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 10;
+}
+
+.main {
+  margin-left: 240px;
+  flex: 1;
+  padding: 40px 48px;
+  max-width: 900px;
+}
+
+/* ── BRAND ─────────────────────────────────────────────── */
+.brand {
+  padding: 0 24px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.3px;
+  line-height: 1.15;
+}
+
+.brand-sub {
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 4px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* ── NAV ───────────────────────────────────────────────── */
+.nav { padding: 18px 12px; flex: 1; }
+
+.nav-section {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 14px 12px 5px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 400;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+  user-select: none;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+
+.nav-item.active {
+  background: var(--text);
+  color: #fff;
+  font-weight: 500;
+}
+
+.nav-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── SIDEBAR FOOTER ────────────────────────────────────── */
+.sidebar-footer {
+  padding: 16px 24px 0;
+  border-top: 1px solid var(--border);
+}
+
+.save-pill {
+  font-size: 11px;
+  color: var(--green);
+  opacity: 0;
+  transition: opacity 0.3s;
+  font-weight: 500;
+}
+
+.save-pill.show { opacity: 1; }
+
+.footer-note {
+  font-size: 10px;
+  color: var(--text3);
+  margin-top: 5px;
+}
+
+/* ── PAGE HEADER ───────────────────────────────────────── */
+.page-header { margin-bottom: 32px; }
+
+.greeting {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.1;
+  margin-bottom: 5px;
+}
+
+.greeting em { font-style: italic; color: var(--purple); }
+
+.dateline {
+  font-size: 13px;
+  color: var(--text3);
+  font-weight: 300;
+}
+
+/* ── PANELS ────────────────────────────────────────────── */
+.panel { display: none; }
+
+.panel.active {
+  display: block;
+  animation: fadeUp 0.2s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.panel-intro { margin-bottom: 24px; }
+
+.panel-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.panel-desc {
+  font-size: 13px;
+  color: var(--text2);
+  max-width: 520px;
+  line-height: 1.6;
+}
+
+/* ── SECTION LABEL ─────────────────────────────────────── */
+.sec-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 12px;
+}
+
+/* ── STAT CARDS ────────────────────────────────────────── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+}
+
+.stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 40px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── ADD ROW ───────────────────────────────────────────── */
+.add-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+  align-items: center;
+}
+
+.add-row input {
+  flex: 1;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+
+.add-row input::placeholder { color: var(--text3); }
+
+.ven-select {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: var(--text2);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  outline: none;
+}
+
+.add-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #fff;
+  background: var(--text);
+  border: none;
+  border-radius: 6px;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+
+.add-btn:hover { opacity: 0.78; }
+
+/* ── TODAY TASKS ───────────────────────────────────────── */
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  box-shadow: var(--shadow);
+  transition: opacity 0.2s;
+}
+
+.task-item.done { opacity: 0.48; }
+.task-item.done .task-text { text-decoration: line-through; color: var(--text3); }
+
+/* ── CIRCLE CHECK ──────────────────────────────────────── */
+.circle-check {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.circle-check:hover { border-color: var(--green); }
+
+.circle-check.on {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.circle-check.on::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+/* ── TASK BADGE ────────────────────────────────────────── */
+.task-badge {
+  font-size: 10px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.task-text { font-size: 13px; flex: 1; }
+
+.task-del {
+  font-size: 18px;
+  color: var(--text3);
+  cursor: pointer;
+  padding: 0 3px;
+  line-height: 1;
+  transition: color 0.1s;
+}
+
+.task-del:hover { color: var(--pink); }
+
+/* ── GOAL CARDS ────────────────────────────────────────── */
+.goal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s;
+}
+
+.goal-card:hover { box-shadow: var(--shadow-lg); }
+
+.goal-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.goal-color-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.goal-title-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  flex: 1;
+}
+
+.goal-count {
+  font-size: 10px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-weight: 500;
+}
+
+.goal-chevron {
+  font-size: 11px;
+  color: var(--text3);
+  transition: transform 0.2s;
+  margin-left: 2px;
+}
+
+.goal-chevron.open { transform: rotate(180deg); }
+
+/* ── GOAL TASKS ────────────────────────────────────────── */
+.goal-tasks {
+  display: none;
+  margin-top: 14px;
+}
+
+.goal-tasks.open { display: block; }
+
+.goal-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+}
+
+.goal-task:first-child { border-top: none; padding-top: 0; }
+
+.goal-task.done .goal-task-txt {
+  text-decoration: line-through;
+  color: var(--text3);
+}
+
+.goal-task-txt {
+  flex: 1;
+  line-height: 1.55;
+  padding-top: 1px;
+}
+
+/* ── PROGRESS ──────────────────────────────────────────── */
+.prog-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.prog-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+
+.prog-bg {
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.prog-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+/* ── REFLECTION ────────────────────────────────────────── */
+.reflection-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  margin-top: 8px;
+}
+
+.reflection-card textarea {
+  width: 100%;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  line-height: 1.7;
+}
+
+.reflection-card textarea::placeholder {
+  color: var(--text3);
+  font-style: italic;
+}
+
+/* ── EMPTY ─────────────────────────────────────────────── */
+.empty {
+  text-align: center;
+  padding: 28px 0;
+  color: var(--text3);
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* ── MOBILE ────────────────────────────────────────────── */
+@media (max-width: 720px) {
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: relative;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 0 8px;
+  }
+
+  .app { flex-direction: column; }
+
+  .main {
+    margin-left: 0;
+    padding: 24px 18px;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 8px 12px;
+  }
+
+  .nav-section { display: none; }
+
+  .nav-item { padding: 6px 12px; font-size: 12px; }
+
+  .stats-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+
+  .greeting { font-size: 28px; }
+
+  .stat-num { font-size: 30px; }
+}
+
+/* ── WORKPLAN ──────────────────────────────────────────────────────────────── */
+.wp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.wp-quarter {
+  font-size: 13px;
+  color: var(--text3);
+  font-weight: 300;
+  margin-top: 3px;
+}
+
+.wp-nav {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.wp-nav-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.wp-nav-btn:hover { background: var(--surface2); color: var(--text); }
+
+.wp-hint {
+  font-size: 12px;
+  color: var(--text3);
+  font-style: italic;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.wp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.wp-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.wp-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.wp-card-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  flex: 1;
+}
+
+.wp-count {
+  font-size: 10px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-weight: 500;
+}
+
+.wp-task {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.wp-task:first-child { border-top: none; padding-top: 0; }
+
+.wp-task.done .wp-task-txt {
+  text-decoration: line-through;
+  color: var(--text3);
+}
+
+.wp-task-txt {
+  flex: 1;
+  line-height: 1.5;
+  outline: none;
+  border-radius: 3px;
+  padding: 0 2px;
+  transition: background 0.1s;
+  min-width: 0;
+}
+
+.wp-task-txt:focus {
+  background: var(--surface2);
+}
+
+.wp-add-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  align-items: center;
+}
+
+.wp-add-input {
+  flex: 1;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  outline: none;
+}
+
+.wp-add-input::placeholder { color: var(--text3); }
+
+.wp-add-mini {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text2);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+
+.wp-add-mini:hover { background: var(--text); color: #fff; }
+
+/* ── TRAFFIC LIGHT SUMMARY ─────────────────────────────────────────────────── */
+.tl-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.tl-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+.tl-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.tl-dot {
+  width: 11px; height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.tl-section-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+.tl-score {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+}
+.tl-score-label {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 3px;
+}
+.tl-lights {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.tl-pill {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tl-pill-green  { background:#E0F4EC; color:#0A5C42; }
+.tl-pill-amber  { background:#FBF0DC; color:#6B420A; }
+.tl-pill-red    { background:#FAE8F0; color:#7D2550; }
+.tl-overall {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.tl-overall-score {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 42px;
+  font-weight: 600;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.tl-overall-bar-wrap { flex: 1; }
+.tl-overall-label { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+.tl-overall-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.tl-bar-bg { height: 8px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+.tl-bar-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+
+/* ── PRIORITY FLAG ─────────────────────────────────────────────────────────── */
+.star-btn {
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--text3);
+  padding: 0 3px;
+  transition: color 0.15s;
+  flex-shrink: 0;
+  line-height: 1;
+}
+.star-btn.flagged { color: #A8690F; }
+.priority-surface {
+  background: var(--surface);
+  border: 1px solid #FBF0DC;
+  border-left: 3px solid #A8690F;
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.priority-surface-title {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #A8690F;
+  margin-bottom: 10px;
+}
+.priority-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.priority-item:first-of-type { border-top: none; padding-top: 0; }
+.priority-source {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #FBF0DC;
+  color: #6B420A;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ── CEO WEEKLY REVIEW ─────────────────────────────────────────────────────── */
+.ceo-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+.ceo-block-title {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.ceo-block-prompt {
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 10px;
+  font-style: italic;
+  line-height: 1.5;
+}
+.ceo-textarea {
+  width: 100%;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  resize: none;
+  outline: none;
+  line-height: 1.6;
+}
+.ceo-textarea:focus { border-color: var(--border2); }
+.ceo-score-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.ceo-score-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+.ceo-score-btn:hover { border-color: var(--border2); }
+.ceo-score-btn.selected { background: var(--text); color: #fff; border-color: var(--text); }
+.ceo-week-score {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.ceo-week-score-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 48px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+}
+.ceo-week-score-label { font-size: 13px; color: var(--text2); }
+.ceo-week-score-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+/* ── QUARTER SCORECARD ─────────────────────────────────────────────────────── */
+.sc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.sc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.sc-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.sc-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.sc-title { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; }
+.sc-pct { font-size: 12px; font-weight: 500; }
+.sc-bar-bg { height: 5px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+.sc-bar-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+.sc-meta { font-size: 11px; color: var(--text3); }
+.sc-overall {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.sc-overall-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 52px;
+  font-weight: 600;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.sc-overall-label { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+.sc-overall-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+.sc-section-title {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin: 20px 0 10px;
+}
+
+/* ── DASHBOARD ─────────────────────────────────────────────────────────────── */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.dash-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s;
+}
+
+.dash-card:hover { box-shadow: var(--shadow-lg); }
+
+.dash-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.dash-card-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  flex: 1;
+}
+
+.dash-status-pill {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.dash-ring-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.dash-ring-wrap { position: relative; width: 84px; height: 84px; flex-shrink: 0; }
+
+.dash-ring-num {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.dash-urgent { flex: 1; min-width: 0; }
+.dash-urgent-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+
+.dash-urgent-item {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.5;
+  margin-bottom: 4px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border2);
+}
+
+.dash-urgent-empty {
+  font-size: 12px;
+  color: var(--text3);
+  font-style: italic;
+}
+
+/* ── COMPARISON BAR CHART ──────────────────────────────────────────────────── */
+.compare-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+}
+
+.compare-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.compare-row:last-child { margin-bottom: 0; }
+
+.compare-label {
+  font-size: 12px;
+  color: var(--text2);
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.compare-bar-bg {
+  flex: 1;
+  height: 18px;
+  background: var(--surface2);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.compare-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.5s ease;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+}
+
+.compare-bar-fill span {
+  font-size: 10px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.compare-pct {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  width: 38px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ── DASHBOARD WEEK PANEL (condensed CEO review) ──────────────────────────── */
+.dweek-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+}
+
+.dweek-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.dweek-score-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.dweek-score-label { font-size: 12px; color: var(--text2); }
+.dweek-score-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+.dweek-score-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+
+.dweek-score-btn {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.dweek-score-btn.selected { background: var(--text); color: #fff; border-color: var(--text); }
+
+.dweek-intention-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+
+.dweek-intention-input {
+  width: 100%;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  resize: none;
+  outline: none;
+  line-height: 1.6;
+}
+
+.dweek-expand-toggle {
+  font-size: 11px;
+  color: var(--text2);
+  cursor: pointer;
+  margin-top: 12px;
+  text-decoration: underline;
+  display: inline-block;
+}
+
+.dweek-expanded { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.dweek-expanded.open { display: block; }
+
+@media (max-width: 720px) {
+  .dash-grid { grid-template-columns: 1fr; }
+  .dash-ring-row { gap: 12px; }
+  .compare-label { width: 70px; font-size: 11px; }
+}
+
+/* ── VERSION 4 ADDITIONS ───────────────────────────────────────────────────── */
+/* Backup */
+.backup-btns { display: flex; gap: 6px; margin: 8px 0 4px; }
+.backup-btn {
+  font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500;
+  background: var(--text); color: #fff; border: 1px solid var(--text);
+  border-radius: 6px; padding: 6px 10px; cursor: pointer;
+}
+.backup-btn.ghost { background: transparent; color: var(--text2); border-color: var(--border2); }
+.backup-btn:hover { opacity: 0.8; }
+
+.nudge {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: var(--amber-bg); border: 1px solid #F0DDB8; border-left: 3px solid var(--amber);
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 22px;
+}
+.nudge-text { flex: 1; min-width: 200px; font-size: 13px; color: var(--amber-text); }
+.nudge-btn {
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+  background: var(--amber); color: #fff; border: none; border-radius: 6px; padding: 7px 14px; cursor: pointer;
+}
+
+/* Today: carry forward */
+.task-from {
+  display: inline-block; font-size: 10px; color: var(--text3); margin-left: 8px;
+  font-style: italic; white-space: nowrap;
+}
+.carry-card {
+  background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--blue);
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 20px; box-shadow: var(--shadow);
+}
+.carry-title {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--blue); margin-bottom: 10px;
+}
+.carry-item {
+  display: flex; align-items: center; gap: 8px; padding: 7px 0;
+  border-top: 1px solid var(--border); font-size: 13px;
+}
+.carry-item:first-of-type { border-top: none; }
+.carry-text { flex: 1; min-width: 0; }
+.carry-mini {
+  font-family: 'DM Sans', sans-serif; font-size: 11px; background: var(--blue-bg); color: var(--blue-text);
+  border: 1px solid transparent; border-radius: 6px; padding: 4px 10px; cursor: pointer; flex-shrink: 0;
+}
+.carry-mini.ghost { background: transparent; color: var(--text3); border-color: var(--border); }
+.carry-actions { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
+
+.hint-line { font-size: 12px; color: var(--text3); margin-top: 10px; font-style: italic; }
+.link { color: var(--text2); text-decoration: underline; cursor: pointer; }
+
+.priority-item .circle-check { margin-top: 1px; flex-shrink: 0; }
+
+/* Dashboard */
+.dash-ring-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
+.dash-ring-cap { font-size: 10px; color: var(--text3); letter-spacing: 0.06em; text-transform: uppercase; }
+.dash-week-line { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+.dash-week-line span:first-child { font-weight: 500; color: var(--text); }
+.dash-week-bar { height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+.dash-week-bar div { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+.dash-star { color: var(--amber); }
+
+.compare-legend { display: flex; gap: 16px; justify-content: flex-end; font-size: 10px; color: var(--text3); margin-bottom: 12px; }
+.compare-legend span::before { content: ''; display: inline-block; width: 10px; height: 8px; border-radius: 2px; background: var(--text2); margin-right: 5px; }
+.compare-legend span:last-child::before { opacity: 0.4; }
+.compare-pair { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.compare-line { display: flex; align-items: center; gap: 10px; }
+.compare-line.week .compare-bar-bg { height: 12px; }
+.compare-line.week .compare-bar-fill span { color: var(--text); }
+
+.dweek-last { background: var(--blue-bg); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 16px; }
+.dweek-last-label { font-size: 10px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--blue-text); margin-bottom: 3px; }
+.dweek-last-text { font-family: 'Cormorant Garamond', serif; font-size: 16px; color: var(--text); white-space: pre-wrap; }
+.dweek-journal-link { font-size: 11px; color: var(--text3); margin-left: 16px; cursor: pointer; text-decoration: underline; }
+
+/* Journal */
+.journal-week {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow);
+}
+.journal-week-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.journal-week-label { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; }
+.journal-score { font-size: 12px; font-weight: 500; background: var(--surface2); border-radius: 99px; padding: 2px 10px; color: var(--text2); }
+.journal-review { border-left: 3px solid var(--amber); padding: 4px 0 4px 14px; margin-bottom: 12px; }
+.journal-field { margin-bottom: 8px; }
+.journal-field-label { font-size: 10px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text3); }
+.journal-field-text { font-size: 13px; color: var(--text); white-space: pre-wrap; }
+.journal-day { border-top: 1px solid var(--border); padding: 10px 0 4px; }
+.journal-day-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: var(--text2); }
+.journal-day-stat { font-weight: 400; color: var(--text3); }
+.journal-reflection { font-family: 'Cormorant Garamond', serif; font-size: 16px; color: var(--text); margin-top: 4px; white-space: pre-wrap; line-height: 1.6; }
+
+@media (max-width: 720px) {
+  .sidebar-footer { padding: 8px 18px 4px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sidebar-footer .backup-btns { margin: 0; }
+  .sidebar-footer .footer-note { margin-top: 0; }
+  .sidebar-footer .footer-note:last-child { display: none; }
+  .save-pill { order: 9; }
+  .carry-item { flex-wrap: wrap; }
+  .carry-text { flex-basis: 100%; order: 2; }
+  .dweek-journal-link { display: block; margin: 8px 0 0; }
+}
+
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-name">Anne<br>Wafula</div>
+      <div class="brand-sub">Command Centre</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="switchTab('dashboard')" id="nav-dashboard">
+        <div class="nav-dot" style="background:#1C1A16"></div>Dashboard
+      </div>
+      <div class="nav-section">Daily</div>
+      <div class="nav-item" onclick="switchTab('today')" id="nav-today">
+        <div class="nav-dot" style="background:#2A72C4"></div>Today
+      </div>
+      <div class="nav-item" onclick="switchTab('workplan')" id="nav-workplan">
+        <div class="nav-dot" style="background:#A8690F"></div>Weekly Workplan
+      </div>
+      <div class="nav-item" onclick="switchTab('journal')" id="nav-journal">
+        <div class="nav-dot" style="background:#6B6457"></div>Journal
+      </div>
+      <div class="nav-section">Ventures &amp; Life</div>
+      <div class="nav-item" onclick="switchTab('personal')" id="nav-personal">
+        <div class="nav-dot" style="background:#6B5FD4"></div>Personal — 6 Pillars
+      </div>
+      <div class="nav-item" onclick="switchTab('ayte')" id="nav-ayte">
+        <div class="nav-dot" style="background:#C44F7A"></div>Afrique / AYTE
+      </div>
+      <div class="nav-item" onclick="switchTab('enf')" id="nav-enf">
+        <div class="nav-dot" style="background:#1A8F68"></div>Eden Flavours
+      </div>
+      <div class="nav-item" onclick="switchTab('accessnav')" id="nav-accessnav">
+        <div class="nav-dot" style="background:#9A3412"></div>AccessNavigator
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="save-pill" id="save-pill">✓ Saved</div>
+      <div class="backup-btns">
+        <button class="backup-btn" onclick="downloadBackup()">Download backup</button>
+        <button class="backup-btn ghost" onclick="chooseBackupFile()">Restore</button>
+        <input type="file" id="restore-file" accept=".json,application/json" style="display:none" onchange="restoreBackup(this)">
+      </div>
+      <div class="footer-note" id="backup-status">No backup yet</div>
+      <div class="footer-note">Stored in this browser only</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page-header">
+      <div class="greeting" id="greeting">Good morning, <em>Anne</em></div>
+      <div class="dateline" id="dateline"></div>
+    </div>
+
+    <!-- DASHBOARD (HOME) -->
+    <div class="panel active" id="panel-dashboard">
+      <div id="backup-nudge"></div>
+      <div class="sec-label">Your ventures at a glance</div>
+      <div id="dash-cards"></div>
+
+      <div class="sec-label" style="margin-top:28px">All businesses compared</div>
+      <div class="compare-card" id="dash-compare"></div>
+
+      <div class="sec-label" style="margin-top:28px">This week</div>
+      <div id="dash-week-panel"></div>
+    </div>
+
+    <!-- TODAY -->
+    <div class="panel" id="panel-today">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="s-done">0</div><div class="stat-label">Done today</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-left">0</div><div class="stat-label">Remaining</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-pct">0%</div><div class="stat-label">Completion</div></div>
+      </div>
+
+      <div id="carry-forward"></div>
+      <div id="priority-surface"></div>
+
+      <div class="sec-label">Today's priorities</div>
+      <div class="add-row">
+        <input type="text" id="task-input" placeholder="Add a priority for today…" onkeydown="if(event.key==='Enter')addTask()">
+        <select class="ven-select" id="task-ven">
+          <option value="personal">Personal</option>
+          <option value="ayte">Afrique</option>
+          <option value="enf">Eden</option>
+          <option value="accessnav">AccessNav</option>
+        </select>
+        <button class="add-btn" onclick="addTask()">Add</button>
+      </div>
+      <div id="task-list"></div>
+
+      <div class="sec-label" style="margin-top:28px">Intention &amp; reflection</div>
+      <div class="reflection-card">
+        <textarea id="reflection" rows="5" placeholder="What matters most today? What am I carrying forward?…" oninput="schedSave()"></textarea>
+      </div>
+      <div class="hint-line">Each day gets a fresh page. Past days and reflections are kept in the <span class="link" onclick="switchTab('journal')">Journal</span>.</div>
+    </div>
+
+    <!-- WEEKLY WORKPLAN -->
+    <div class="panel" id="panel-workplan">
+      <div class="wp-header">
+        <div>
+          <div class="panel-title" id="wp-week-label">Week of …</div>
+          <div class="wp-quarter" id="wp-quarter-label">Q1 &middot; 2026</div>
+        </div>
+        <div class="wp-nav">
+          <button class="wp-nav-btn" onclick="wpPrevWeek()">&larr; Prev</button>
+          <button class="wp-nav-btn" id="wp-today-btn" onclick="wpGoToToday()">This week</button>
+          <button class="wp-nav-btn" onclick="wpNextWeek()">Next &rarr;</button>
+        </div>
+      </div>
+
+      <div id="wp-summary"></div>
+
+      <div class="wp-hint">Click any task text to edit it inline. Star ★ any task to flag it as high priority — it will surface in Today automatically.</div>
+      <div id="wp-sections"></div>
+    </div>
+
+    <!-- JOURNAL -->
+    <div class="panel" id="panel-journal">
+      <div class="panel-intro">
+        <div class="panel-title">Journal</div>
+        <div class="panel-desc">Your weekly CEO reviews and daily reflections, newest first.</div>
+      </div>
+      <div id="journal-list"></div>
+    </div>
+
+    <!-- PERSONAL -->
+    <div class="panel" id="panel-personal">
+      <div class="panel-intro">
+        <div class="panel-title">Personal — 6 Pillars</div>
+        <div class="panel-desc">Your 2026 OKR framework across all six life pillars.</div>
+      </div>
+      <div id="personal-list"></div>
+    </div>
+
+    <!-- AYTE -->
+    <div class="panel" id="panel-ayte">
+      <div class="panel-intro">
+        <div class="panel-title">Afrique / AYTE</div>
+        <div class="panel-desc">Transition Intelligence System — 2026 Kenya Proof Year targets across NIA, the five Operating Systems, Afrique Passport, governance and partnerships.</div>
+      </div>
+      <div id="ayte-list"></div>
+    </div>
+
+    <!-- ENF -->
+    <div class="panel" id="panel-enf">
+      <div class="panel-intro">
+        <div class="panel-title">Eden Natural Flavours</div>
+        <div class="panel-desc">Kajiado Beef Feedlot — phase milestones from investment close through to scale-up.</div>
+      </div>
+      <div id="enf-list"></div>
+    </div>
+
+    <!-- ACCESSNAV -->
+    <div class="panel" id="panel-accessnav">
+      <div class="panel-intro">
+        <div class="panel-title">AccessNavigator Kenya</div>
+        <div class="panel-desc">Year 1 workplan — institutional setup, Benefits &amp; Services Navigator pilot, employment pipeline, and sustainability.</div>
+      </div>
+      <div id="accessnav-list"></div>
+    </div>
+  </main>
+</div>
+<script>
+/* ===== data.js ===== */
+// ── VENTURE COLOURS ────────────────────────────────────────────────────────
+var VEN_COLORS = {
+  personal:  { bg: '#F0EDE6', color: '#3D3A34', label: 'Personal' },
+  ayte:      { bg: '#FAE8F0', color: '#7D2550', label: 'Afrique'  },
+  enf:       { bg: '#E0F4EC', color: '#0A5C42', label: 'Eden'     },
+  accessnav: { bg: '#FDEAE3', color: '#9A3412', label: 'AccessNav' }
+};
+
+// ── GOALS DATA ──────────────────────────────────────────────────────────────
+// Source: Anne_Personal_Strategic_Plan_OKRs.docx
+//         AYTE_2026_2028_StrategicPlan_Transition_Intelligence_Update_v2.docx
+//         ENF_Kajiado_Beef_Feedlot_Strategy_Document_final.docx
+//         Anne_Wafula_Personal_Brand_Foundation.docx
+//         ANK_Workplan_Y1.docx
+// ────────────────────────────────────────────────────────────────────────────
+var GOALS = {
+
+  // ── PERSONAL — 6 PILLARS ─────────────────────────────────────────────────
+  personal: [
+    {
+      id: 'pg1', title: 'Personal Governance',
+      color: '#6B5FD4', bg: '#EEEDFB', tc: '#3730A3',
+      tasks: [
+        'Complete weekly CEO review (target: 4 per month, 45 across the year)',
+        'Achieve 70%+ completion of top-3 weekly priorities',
+        'Maintain single master dashboard of commitments & goals',
+        'Map all open loops and commitments this month',
+        'Apply decision filter: update Not-Now list'
+      ]
+    },
+    {
+      id: 'pg2', title: 'Spiritual Alignment',
+      color: '#C44F7A', bg: '#FAE8F0', tc: '#7D2550',
+      tasks: [
+        'Complete morning alignment practice (target: 240 days across the year)',
+        'Complete evening reflection or reset (target: 180 days across the year)',
+        'Conduct monthly deep reset session (target: 12 across the year)',
+        'Journal insights and course corrections monthly'
+      ]
+    },
+    {
+      id: 'pg3', title: 'Health, Energy & Wellbeing',
+      color: '#1A8F68', bg: '#E0F4EC', tc: '#0A5C42',
+      tasks: [
+        'Complete movement sessions (target: 180 across the year)',
+        'Reach 80% sleep rhythm adherence by Q4',
+        'Stick to weekday nutrition plan',
+        'Schedule recurring beauty and self-renewal blocks'
+      ]
+    },
+    {
+      id: 'pg4', title: 'Venture & Wealth Architecture',
+      color: '#A8690F', bg: '#FBF0DC', tc: '#6B420A',
+      tasks: [
+        'Define primary, secondary and emerging venture roles by end of Q1',
+        'Review revenue performance monthly across all active ventures',
+        'Document and delegate at least 6 recurring processes by Q4',
+        'Select one primary growth engine and clarify offers'
+      ]
+    },
+    {
+      id: 'pg5', title: 'Brand, Influence & Relationships',
+      color: '#2A72C4', bg: '#E4EFF9', tc: '#174A80',
+      tasks: [
+        'Publish 100 high-value thought leadership pieces across the year',
+        'Complete 75 strategic relationship follow-ups across the year',
+        'Secure at least 12 meaningful collaboration conversations',
+        'Update LinkedIn headline to: Transformation Architect | Venture Builder | Building Youth Transition, Enterprise and Inclusion Ecosystems Across Africa',
+        'Replace LinkedIn About section with the medium bio, adapted to first person',
+        'Use the one-sentence positioning statement in introductions and proposals',
+        'Build next content calendar around the six Brand Pillars (Youth Transition Intelligence, Curriculum, Enterprise & Economic Dignity, Inclusion & Access, Civic Systems, Mindset & Identity)',
+        'Use strong brand statements as recurring post hooks and speaking lines',
+        'Anchor all public messaging to: Reset. Rebuild. Advance.'
+      ]
+    },
+    {
+      id: 'pg6', title: 'Home, Family & Life Infrastructure',
+      color: '#6B6457', bg: '#F0EDE6', tc: '#3D3A34',
+      tasks: [
+        'Complete weekly household review (target: 40 across the year)',
+        'Protect at least 100 family quality blocks across the year',
+        'Reduce recurring household/admin loose ends by 60% by Q4',
+        'Centralize family admin and household information'
+      ]
+    }
+  ],
+
+  // ── AFRIQUE / AYTE — TRANSITION INTELLIGENCE SYSTEM, 2026 KENYA PROOF YEAR ──
+  ayte: [
+    {
+      id: 'ay1', title: 'Pipeline: Diagnostic & Enrolment (NIA)',
+      color: '#6B5FD4', bg: '#EEEDFB', tc: '#3730A3',
+      tasks: [
+        'Complete 2,500 NIA diagnostics across the year',
+        'Achieve 20-25% diagnostic-to-enrolment conversion',
+        'Enrol 1,500 youth into proof-bearing products',
+        'Build NIA v1 on no-code form with conditional branching and scoring sheet',
+        'Validate first 500 NIA completions against learner-reported routing satisfaction (misrouting target: below 20%)',
+        'Build NIA v2 WhatsApp-based interface by Q3 2026'
+      ]
+    },
+    {
+      id: 'ay2', title: 'Capability: Five Operating Systems',
+      color: '#C44F7A', bg: '#FAE8F0', tc: '#7D2550',
+      tasks: [
+        'Build and launch first 11 MVP products across all 5 OSs',
+        'Achieve 900 proof-bearing completions across the year',
+        'Achieve 75% proof submission rate among completers',
+        'Progress 300 learners into Mini or Prove level',
+        'Keep live product catalogue within 28-39 product governance cap',
+        'Prove Inner Stability pathway: 200 stability/regulation proofs',
+        'Prove Life Relationships pathway: 120 relationship/boundary proofs',
+        'Prove Work Readiness pathway: 250 readiness proof completions',
+        'Prove Venture Builder pathway: 250 builder proofs + 100 income activations',
+        'Prove Emerging Leaders pathway: 80 leadership proof completions',
+        'Test WTA beta extension: 75 users, 40 workplace transition proofs'
+      ]
+    },
+    {
+      id: 'ay3', title: 'Identity: Afrique Passport',
+      color: '#1A8F68', bg: '#E0F4EC', tc: '#0A5C42',
+      tasks: [
+        'Activate 500 active Afrique Passport profiles by year-end',
+        'Issue 300 proof cards across the year',
+        'Build Passport v0 and pilot with first cohorts (Q2-Q3 2026)',
+        'Build Passport v1 with OS-specific identities (Q4 2026)',
+        'Achieve 30% audit-verified completions among sponsor/institution-facing proof by end of 2026',
+        'Phase 1 Institutional Trust: produce anonymised proof dashboards, share with 2-3 partner orgs in advisory capacity (Q2-Q3 2026)',
+        'Phase 2 Institutional Trust: present Kenya Proof Data formally to employer/university/TVET partners; secure at least 1 formal acknowledgement (Q4 2026)'
+      ]
+    },
+    {
+      id: 'ay4', title: 'Stewardship & Governance',
+      color: '#A8690F', bg: '#FBF0DC', tc: '#6B420A',
+      tasks: [
+        'Run weekly KPI spine review across pipeline, conversion, completion, proof, identity and risk',
+        'Produce written stewardship note each quarter: targets met, missed, course-correction vs intentional adjustment',
+        'Apply Green/Amber/Red governance triggers at each quarterly review',
+        'Maintain NIA misrouting log with monthly reporting to governance review',
+        'Confirm Hard Stop discipline: proof completions must exceed 350 cumulative by end of Q3 2026',
+        'Maintain product cap discipline: do not exceed 39 live products by December 2026',
+        'Keep operating cost ceiling at USD 30,000 for 2026; review breakeven against sponsored cohorts and institutional packages'
+      ]
+    },
+    {
+      id: 'ay5', title: 'Partner & Sponsor Development',
+      color: '#2A72C4', bg: '#E4EFF9', tc: '#174A80',
+      tasks: [
+        'Recruit 10-15 active ambassadors across the year',
+        'Hold 15-20 partner conversations across the year',
+        'Secure 3 serious partner pilots, LOIs or commitments by year-end',
+        'Develop sponsor pitch deck and partner one-pager',
+        'Publish 6-8 Proof Drops across the year',
+        'Complete Kenya Proof Report by December 2026',
+        'Confirm 2027 scale criteria approved before year-end'
+      ]
+    }
+  ],
+
+  // ── EDEN NATURAL FLAVOURS — KAJIADO BEEF FEEDLOT ─────────────────────────
+  enf: [
+    {
+      id: 'ef1', title: 'Phase 0-1: Investment Close & Site',
+      color: '#1A8F68', bg: '#E0F4EC', tc: '#0A5C42',
+      tasks: [
+        'Confirm investor term sheet: KES 370M total (KES 150M asset facility + KES 220M revolving working capital)',
+        'Set up project governance, drawdown controls and reporting cadence',
+        'Complete land due diligence and finalise 100-acre site control in Kajiado',
+        'Obtain county operational guidance, construction approvals and livestock movement permits',
+        'Prepare 100-acre land-use masterplan: 35ac fodder, 25ac hay/silage, 15ac housing, 10ac buffer, 8ac utilities, 7ac waste management'
+      ]
+    },
+    {
+      id: 'ef2', title: 'Phase 2: Infrastructure & Utilities',
+      color: '#A8690F', bg: '#FBF0DC', tc: '#6B420A',
+      tasks: [
+        'Drill borehole/confirm water source and install solar pumping (CRITICAL GATE — no stocking before reliable water)',
+        'Install perimeter fencing, gates and controlled access points',
+        'Construct quarantine yards, sick bay and receiving pens',
+        'Construct main finishing pens, feed bunks, shade and drainage (sized for 1,667 active cattle)',
+        'Construct handling race, crush, loading ramp and weighing area',
+        'Build feed storage, hay shed, silage pits and supplement store',
+        'Procure cattle tags, handheld records tools and weighing/traceability templates'
+      ]
+    },
+    {
+      id: 'ef3', title: 'Phase 3: Feed & Fodder Systems',
+      color: '#6B5FD4', bg: '#EEEDFB', tc: '#3730A3',
+      tasks: [
+        'Establish 35-acre fodder block: Super Napier, sorghum, lucerne and maize blends',
+        'Establish 25-acre hay and silage reserve as drought buffer',
+        'Set ration formulation with livestock nutritionist (target ADG: 1.65 kg/day)',
+        'Secure suppliers for concentrates, minerals, molasses and emergency hay',
+        'Set feed inventory system with minimum 30-day cover at all times'
+      ]
+    },
+    {
+      id: 'ef4', title: 'Phase 4-5: Team, SOPs & Commercial',
+      color: '#C44F7A', bg: '#FAE8F0', tc: '#7D2550',
+      tasks: [
+        'Recruit feedlot manager (must be in place before stock procurement)',
+        'Recruit operations supervisor, herdsmen, storekeeper and security team',
+        'Contract veterinarian and define vaccination/treatment protocol',
+        'Develop biosecurity SOPs: gate control, quarantine, sick bay, visitor protocol',
+        'Build weekly investor-ready dashboard: intake, ADG, feed, mortality, sales, cash',
+        'Convert carcass buyer interest into written offtake terms (KES 550/kg carcass)',
+        'Define carcass measurement, payment period, deductions and by-product ownership',
+        'Negotiate transporters and movement permit support (target: KES 5,000/head)'
+      ]
+    },
+    {
+      id: 'ef5', title: 'Phase 6: Stocking & First Cycle',
+      color: '#1A8F68', bg: '#E0F4EC', tc: '#0A5C42',
+      tasks: [
+        'Procure and receive Cohort A: 500 cattle at 300kg target intake (KES 89,000/head delivered)',
+        'Procure and receive Cohort B: 500 cattle',
+        'Procure and receive Cohort C: 500 cattle',
+        'Procure operating buffer/Cohort D: maintains 1,667 active animals for 100-day rolling cycle',
+        'Feed, weigh and manage first full rolling cycle — track feed cost per kg gained'
+      ]
+    },
+    {
+      id: 'ef6', title: 'Phase 7-8: Stabilisation & Scale-Up',
+      color: '#A8690F', bg: '#FBF0DC', tc: '#6B420A',
+      tasks: [
+        'Sell Cohort A and reconcile carcass weights against target (validate 58% base dressing %)',
+        'Achieve steady 500 cattle/month sale rhythm before scaling',
+        'Begin asset facility amortisation after 12-month grace period (KES 2.93M/month)',
+        'Build 3-month debt-service reserve from surplus cash',
+        'Six-month operating review before 600/month scale gate — confirm ADG, mortality <2%, dressing %, buyer payment',
+        'Year 2 target: scale to 2,400-head capacity, 600 cattle/month exits',
+        'Year 3-5 roadmap: scale to 4,000-head capacity, 1,000 cattle/month exits by Year 5'
+      ]
+    }
+  ],
+
+  // ── ACCESSNAVIGATOR KENYA — YEAR 1 WORKPLAN ──────────────────────────────
+  accessnav: [
+    {
+      id: 'an1', title: 'Q1: Governance & Institutional Setup',
+      color: '#9A3412', bg: '#FDEAE3', tc: '#7C2D12',
+      tasks: [
+        'Finalise founding documentation and confirm board/official roles',
+        'Complete registration processes and open bank account',
+        'Establish office address, official contacts and board calendar',
+        'Prepare first annual compliance checklist',
+        'Develop admin procedures and beneficiary intake forms',
+        'Prepare membership/stakeholder registers, finance controls and meeting templates',
+        'Set up records management system'
+      ]
+    },
+    {
+      id: 'an2', title: 'Q1: Service Model & Case Tools',
+      color: '#C2410C', bg: '#FFEDD5', tc: '#7C2D12',
+      tasks: [
+        'Confirm primary service pillar for first pilot: Benefits & Services Navigator',
+        'Define target group and choose 2 pilot counties',
+        'Define 90-day success metrics and map initial service journey',
+        'Set up Google Forms/Sheets or Airtable case tracker',
+        'Create WhatsApp follow-up workflow and referral tracker',
+        'Create consent and case notes templates; assign internal case handling roles'
+      ]
+    },
+    {
+      id: 'an3', title: 'Q2: Field Launch — Benefits & Services',
+      color: '#9A3412', bg: '#FDEAE3', tc: '#7C2D12',
+      tasks: [
+        'Map NCPWD and related service pathways',
+        'Prepare step-by-step checklists: registration, benefits, exemptions, referrals',
+        'Identify partner hospitals, OPDs and assessors; prepare clinic workflow',
+        'Run 2 completion clinics per month',
+        'Mobilise beneficiaries through OPDs and local partners',
+        'Provide form-filling/documentation support and follow-up for incomplete cases',
+        'Track completion time and drop-off reasons'
+      ]
+    },
+    {
+      id: 'an4', title: 'Q2: Partnerships & Awareness',
+      color: '#C2410C', bg: '#FFEDD5', tc: '#7C2D12',
+      tasks: [
+        'Engage OPDs, county disability actors, hospitals, employers and assistive tech actors',
+        'Develop partner directory and agree referral channels',
+        'Define non-competitive collaboration approach with public institutions',
+        'Conduct rights and services awareness sessions',
+        'Create practical information flyers/messages for WhatsApp and community meetings',
+        'Document common beneficiary questions and barriers'
+      ]
+    },
+    {
+      id: 'an5', title: 'Q3: Employment & Livelihoods Pipeline',
+      color: '#9A3412', bg: '#FDEAE3', tc: '#7C2D12',
+      tasks: [
+        'Develop candidate intake and profiling tools',
+        'Define job-readiness support process and create employer engagement pitch',
+        'Prepare disability confidence session for employers',
+        'Define interview accommodation workflow',
+        'Identify and approach at least 5 employers',
+        'Conduct employer sensitisation meetings; source internships, jobs or work experience',
+        'Shortlist candidates and support interview preparation/accommodations'
+      ]
+    },
+    {
+      id: 'an6', title: 'Q3: Assistive Tech & Evidence',
+      color: '#C2410C', bg: '#FFEDD5', tc: '#7C2D12',
+      tasks: [
+        'Map suppliers, assessors, repair providers and financing options for assistive devices',
+        'Create referral pathway for assistive devices and tools-of-trade',
+        'Design beneficiary needs assessment template and aftercare follow-up structure',
+        'Collect pilot data and analyse bottlenecks in registration/benefits/employer uptake',
+        'Document lessons learned and recurring barriers requiring advocacy or redesign'
+      ]
+    },
+    {
+      id: 'an7', title: 'Q4: Review, Advocacy & Sustainability',
+      color: '#9A3412', bg: '#FDEAE3', tc: '#7C2D12',
+      tasks: [
+        'Assess navigator results against completion metrics; review employer pipeline and partner performance',
+        'Identify strongest demand area; update SOPs and workflows based on field realities',
+        'Prepare a brief on field bottlenecks and hold stakeholder dialogue',
+        'Advocate for improved responsiveness, accessibility and service clarity',
+        'Share anonymised evidence on barriers faced by PWDs',
+        'Prepare concept notes and partnership deck; package pilot results for funders',
+        'Test sponsored service slots or partnership-funded cases',
+        'Identify Year 2 funding targets'
+      ]
+    }
+  ]
+};
+
+</script>
+<script>
+/* ===== workplan.js ===== */
+// ── WORKPLAN.JS ───────────────────────────────────────────────────────────────
+// Source: AYTE_2026_Work_Plan.xlsx  |  ENF_Kajiado_Beef_Feedlot_Workplan.xlsx
+// Personal workplan unchanged from Anne_Personal_SP_Workplan.docx
+// Q1 = Apr–Jun 2026 | Q2 = Jul–Sep 2026 | Q3 = Oct–Dec 2026 | Q4 = Jan–Mar 2027
+// ─────────────────────────────────────────────────────────────────────────────
+
+function getISOWeek(date) {
+  var d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  var day = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - day);
+  var y = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return Math.ceil((((d - y) / 86400000) + 1) / 7);
+}
+function getMondayOf(date) {
+  var d = new Date(date); var day = d.getDay();
+  d.setDate(d.getDate() - day + (day === 0 ? -6 : 1)); d.setHours(0,0,0,0); return d;
+}
+function fmtDate(d) {
+  return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+}
+function getQuarterLabel(d) {
+  var m = d.getMonth();
+  if (m>=3&&m<=5) return 'Q1 (Apr-Jun 2026)';
+  if (m>=6&&m<=8) return 'Q2 (Jul-Sep 2026)';
+  if (m>=9&&m<=11) return 'Q3 (Oct-Dec 2026)';
+  return 'Q4 (Jan-Mar 2027)';
+}
+function getWeekKey(date) {
+  var monday = getMondayOf(date); var yr = monday.getFullYear(); var wk = getISOWeek(monday);
+  return yr+'-W'+(wk<10?'0'+wk:wk);
+}
+function getWeekLabel(date) {
+  var monday = getMondayOf(date); var sunday = new Date(monday); sunday.setDate(sunday.getDate()+6);
+  return fmtDate(monday)+' - '+fmtDate(sunday);
+}
+function t(pillar, text) { return {pillar:pillar, text:text, done:false, flag:false}; }
+
+var WEEK_TASKS = {
+
+"2026-W14":{label:"31 Mar - 5 Apr - Pre-Launch",
+personal:[t("Personal Governance","Set up master life dashboard - list all commitments, goals, open loops and deadlines"),t("Personal Governance","Schedule weekly CEO review slot in calendar")],
+ayte:[t("Pre-Launch Foundation","Review and internalise AYTE strategy master document"),t("Pre-Launch Foundation","Agree founding team roles and responsibilities"),t("Pre-Launch Foundation","Set up project management system - shared drive and task tracker"),t("Pre-Launch Foundation","Prepare for Week 1 strategy lock session")],
+enf:[t("Phase 0 - Investment Close","Confirm final investor term sheet and KES-denominated structure - Task 0.1 - CRITICAL"),t("Phase 0 - Investment Close","Set up project governance, drawdown controls and reporting cadence - Task 0.2"),t("Phase 0 - Investment Close","Begin land due diligence, title search, survey and site access review - Task 1.1")],
+accessnav:[t("Governance Setup","Finalise founding documentation and confirm board/official roles")]},
+
+"2026-W15":{label:"6 - 12 Apr - Q1 Week 1",
+personal:[t("Personal Governance","Create Not Now list - sort active vs inactive priorities"),t("Home / Family","Identify top household and admin friction points")],
+ayte:[t("W1 - Strategic Lock","Approve final 5-OS MVP architecture - Inner Stability, Work Readiness, Venture Builder, Life Relationships, Emerging Leaders"),t("W1 - Strategic Lock","Confirm heavy / light / beta OS depth and approve 2026 KPI spine"),t("W1 - Strategic Lock","Finalise product build priority list and set safeguarding and consent rules for IS and LR"),t("W1 - Strategic Lock","Create KPI tracker and weekly dashboard template")],
+enf:[t("Phase 0 - Governance","Open controlled collection / escrow account for offtake proceeds - Task 0.3"),t("Phase 0 - Governance","Create cost codes for asset facility, working capital and launch reserve - Task 0.4"),t("Phase 5 - Commercial","Begin converting carcass buyer interest into written offtake terms - KES 550/kg - Task 5.1")],
+accessnav:[t("Governance Setup","Complete registration processes and open bank account")]},
+
+"2026-W16":{label:"13 - 19 Apr - Q1 Week 2",
+personal:[t("Spiritual Alignment","Define morning alignment practice and evening reset practice"),t("Spiritual Alignment","Choose monthly deep reset date and write spiritual rhythm tracker")],
+ayte:[t("W2 - Product Prioritisation","Select must-build and should-build launch products - confirm proof requirement for first 11 products"),t("W2 - Product Prioritisation","Finalise safeguarding rules, referral logic and consent rules for Inner Stability and Life Relationships"),t("W2 - Product Prioritisation","Set up data collection forms and weekly reporting template")],
+enf:[t("Phase 1 - Site and Compliance","Finalise land acquisition and site control agreement - 100-acre Kajiado site - Task 1.2"),t("Phase 1 - Site and Compliance","Obtain county operational guidance, construction approvals and livestock movement permits - Task 1.3"),t("Phase 1 - Site and Compliance","Prepare 100-acre land-use masterplan - separate quarantine, main pens, sick bay and fodder areas - Task 1.5")],
+accessnav:[t("Governance Setup","Establish office address, official contacts and board calendar")]},
+
+"2026-W17":{label:"20 - 26 Apr - Q1 Week 3",
+personal:[t("Health / Wellbeing","Create weekly movement schedule and define basic nutrition structure"),t("Health / Wellbeing","Begin sleep and hydration tracking")],
+ayte:[t("W3 - Product Build Sprint 1","Build Inner Stability: Notice the Signals (Micro) - content, proof instructions and worksheets"),t("W3 - Product Build Sprint 1","Build Work Readiness: Know Your Story (Micro)"),t("W3 - Product Build Sprint 1","Build Venture Builder: Spot the Problem (Micro)"),t("W3 - Product Build Sprint 1","Draft NIA diagnostic question set v0 covering all 5 OS routing scenarios")],
+enf:[t("Phase 1 - Compliance","Prepare environmental and waste-management compliance file - Task 1.4"),t("Phase 2 - Infrastructure","Clear priority operational zone and mark roads, pens, water lines and loading areas - Task 2.1"),t("Phase 5 - Commercial","Define carcass measurement, payment period, deductions and by-product ownership - Task 5.2")],
+accessnav:[t("Governance Setup","Prepare first annual compliance checklist")]},
+
+"2026-W18":{label:"27 Apr - 3 May - Q1 Week 4",
+personal:[t("Venture / Wealth","List all ventures and assign each a role: primary, secondary, emerging or paused"),t("Venture / Wealth","Produce venture portfolio map")],
+ayte:[t("W4 - Product Build Sprint 2 and NIA","Build Inner Stability: Reset in the Moment (Micro)"),t("W4 - Product Build Sprint 2 and NIA","Build Work Readiness: Know the Room (Micro)"),t("W4 - Product Build Sprint 2 and NIA","Build Venture Builder: Find Your Hustle (Micro)"),t("W4 - Product Build Sprint 2 and NIA","Build NIA diagnostic form and OS recommendation logic - test routing accuracy internally"),t("W4 - Product Build Sprint 2 and NIA","Set up WhatsApp group, payment link and onboarding flow")],
+enf:[t("Phase 2 - Water CRITICAL GATE","Drill borehole or confirm water source and install solar pumping system - no stocking before reliable water - Task 2.2"),t("Phase 2 - Infrastructure","Install perimeter fencing, internal gates and controlled access points - Task 2.4"),t("Phase 4 - Team","Recruit feedlot manager - must be in place before stock procurement - Task 4.1")],
+accessnav:[t("Internal Systems","Develop admin procedures and beneficiary intake forms")]},
+
+"2026-W19":{label:"4 - 10 May - Q1 Week 5",
+personal:[t("Venture / Wealth","Select primary growth engine and map revenue streams"),t("Venture / Wealth","Define what will not be prioritised this quarter")],
+ayte:[t("W5 - Product Build Sprint 3 and Campaign","Build Work Readiness: Ready to Apply (Micro)"),t("W5 - Product Build Sprint 3 and Campaign","Build Life Relationships: Know Your Line (Micro)"),t("W5 - Product Build Sprint 3 and Campaign","Build Emerging Leaders: Lead Yourself First (Micro)"),t("W5 - Product Build Sprint 3 and Campaign","Finalise Passport v0 schema and proof card template"),t("W5 - Product Build Sprint 3 and Campaign","Build Find Your Door campaign assets - 5-OS explainer post and landing pages")],
+enf:[t("Phase 5 - Commercial","Identify secondary butcheries and cold rooms as buyer redundancy - Task 5.3"),t("Phase 5 - Commercial","Map cattle sourcing corridors and supplier qualification criteria - Task 5.4")],
+accessnav:[t("Internal Systems","Prepare membership/stakeholder registers and finance controls")]},
+
+"2026-W20":{label:"11 - 17 May - Q1 Week 6 - Soft Launch",
+personal:[t("Brand / Influence","Define 5 message or narrative pillars and refine positioning statement"),t("Brand / Influence","Identify audience themes and draft message architecture")],
+ayte:[t("W6 - Soft Launch","Publish Find Your Door 5-OS explainer post and push NIA diagnostic landing page live"),t("W6 - Soft Launch","Begin first pilot cohort target 50 learners and start WhatsApp community rhythm"),t("W6 - Soft Launch","Issue first Passport proof cards to early completers"),t("W6 - Soft Launch","Target 50+ diagnostics in first week, 30 enrolments, 10 Passport profiles active"),t("Stewardship Governance","Run Q2 governance check: confirm Green/Amber/Red status against quarterly targets")],
+enf:[t("Phase 2 - Infrastructure","Install water storage, reticulation, troughs and backup tanks - designed for 2,000-head capacity - Task 2.3"),t("Phase 3 - Feed and Fodder","Establish 35-acre fodder block - Super Napier, sorghum, lucerne and maize blends - Task 3.1"),t("Phase 3 - Feed and Fodder","Set ration formulation with livestock nutritionist - model feed cost per kg gained - Task 3.3")],
+accessnav:[t("Internal Systems","Prepare meeting templates and set up records management system")]},
+
+"2026-W21":{label:"18 - 24 May - Q1 Week 7",
+personal:[t("Home / Family","Centralise household and family information and set weekly household review"),t("Home / Family","Clear top 5 recurring loose ends - begin home admin reset")],
+ayte:[t("W7 - Inner Stability Focus","Publish Notice the Signals content campaign and run Inner Stability cohort"),t("W7 - Inner Stability Focus","Collect first proof submissions - stress-signal trackers - verify and issue Passport stability badge"),t("W7 - Inner Stability Focus","Target 20+ learners in cohort, 15+ proof submissions, completion rate above 60%")],
+enf:[t("Phase 2 - Infrastructure","Construct quarantine yards, sick bay and receiving pens - must be complete before first procurement - Task 2.5"),t("Phase 3 - Feed and Fodder","Establish 25-acre hay and silage reserve - build drought buffer before full stocking - Task 3.2"),t("Phase 5 - Commercial","Negotiate transporters and movement permit support - target KES 5,000/head average transport - Task 5.5")],
+accessnav:[t("Service Model","Confirm primary service pillar for first pilot: Benefits & Services Navigator")]},
+
+"2026-W22":{label:"25 - 31 May - Q1 Week 8",
+personal:[t("Personal Governance","Run dashboard cleanup and review priority completion trend"),t("Personal Governance","Tighten weekly review template for stronger operating discipline")],
+ayte:[t("W8 - Work Readiness Focus","Publish Ready to Apply content and run Work Readiness cohort"),t("W8 - Work Readiness Focus","Collect readiness proof submissions - CVs and digital audits"),t("W8 - Work Readiness Focus","Run first internal Proof Drop review and draft learning memo v1"),t("W8 - Work Readiness Focus","Target 30+ Work Readiness enrolments cumulative and 15+ readiness proofs")],
+enf:[t("Phase 2 - Infrastructure","Construct main finishing pens, feed bunks, shade and drainage - built for 1,667 active cattle - Task 2.6"),t("Phase 2 - Infrastructure","Construct handling race, crush, loading ramp and weighing area - Task 2.7"),t("Phase 4 - Team and SOPs","Contract veterinarian and define vaccination and treatment protocol - Task 4.3")],
+accessnav:[t("Service Model","Define target group and choose 2 pilot counties")]},
+
+"2026-W23":{label:"1 - 7 Jun - Q1 Week 9",
+personal:[t("Spiritual Alignment and Health","Review consistency of rituals, movement, sleep and energy"),t("Spiritual Alignment and Health","Adjust what is unrealistic - aim for more sustainable personal rhythm")],
+ayte:[t("W9 - Venture Builder and Proof Drop 1","Publish Spot the Problem content campaign and run Venture Builder cohort - Find Your Hustle"),t("W9 - Venture Builder and Proof Drop 1","Collect first offer sheets and builder proofs"),t("W9 - Venture Builder and Proof Drop 1","Publish PROOF DROP 1 externally - highlights from Inner Stability and Work Readiness"),t("W9 - Venture Builder and Proof Drop 1","Begin ambassador recruitment callout - target 10+ enquiries")],
+enf:[t("Phase 2 - Infrastructure","Develop internal roads, feed delivery lanes and drainage channels - Task 2.8"),t("Phase 3 - Feed and Fodder","Secure suppliers for concentrates, minerals, molasses and emergency hay - Task 3.4"),t("Phase 4 - Team and SOPs","Develop biosecurity SOPs - gate control, quarantine, sick bay and visitor protocol - Task 4.4")],
+accessnav:[t("Service Model","Define 90-day success metrics and map initial service journey")]},
+
+"2026-W24":{label:"8 - 14 Jun - Q1 Week 10",
+personal:[t("Brand / Influence and Venture","Create visibility rhythm for Q2 and outline offer priorities tied to primary venture"),t("Brand / Influence and Venture","Produce Q2 content and offer focus plan")],
+ayte:[t("W10 - Life Relationships and Emerging Leaders and Passport","Publish Know Your Line content and Lead Yourself First content"),t("W10 - Life Relationships and Emerging Leaders and Passport","Push Passport explainer and share first proof cards - target 50+ active Passport profiles"),t("W10 - Life Relationships and Emerging Leaders and Passport","Onboard first 5 to 8 ambassadors and build partner one-pager draft")],
+enf:[t("Phase 2 - Infrastructure","Build feed storage, hay shed, silage pits and supplement store - protect from spoilage and theft - Task 2.9"),t("Phase 2 - Infrastructure","Procure cattle tags, handheld records tools and weighing data templates - every animal must be tagged - Task 2.10"),t("Phase 4 - Team and SOPs","Recruit operations supervisor, herdsmen, storekeeper and security team - start lean - Task 4.2")],
+accessnav:[t("Case Tools","Set up Google Forms/Sheets or Airtable case tracker")]},
+
+"2026-W25":{label:"15 - 21 Jun - Q1 Week 11",
+personal:[t("Quarter Review","Conduct Q1 review - wins, misses, bottlenecks and open loops"),t("Quarter Review","Reset Q2 top priorities and produce Q1 review notes")],
+ayte:[t("W11 - Earn Season Prep and WTA Recruitment","Finalise Earn Season criteria, income verification workflow and reporting template"),t("W11 - Earn Season Prep and WTA Recruitment","Publish Earn Season pre-launch content - Venture Builder activation campaign"),t("W11 - Earn Season Prep and WTA Recruitment","Identify WTA beta prospects - interns, first-job youth, attachment students - target 25 to 40 prospects"),t("Stewardship Governance","Maintain NIA misrouting log; report at monthly governance review")],
+enf:[t("Phase 4 - Team and SOPs","Build weekly investor-ready dashboard for intake, ADG, feed, mortality, sales and cash - Task 4.5"),t("Phase 4 - Team and SOPs","Set batch-level P&L template and physical stock count process - each cohort must show true margin - Task 4.6"),t("Phase 3 - Feed and Fodder","Set feed inventory system and reorder thresholds - minimum 30-day feed cover once stocked - Task 3.5")],
+accessnav:[t("Case Tools","Create WhatsApp follow-up workflow and referral tracker")]},
+
+"2026-W26":{label:"22 - 28 Jun - Q1 Week 12",
+personal:[t("Buffer / Integration","Catch up on incomplete tasks and clean admin backlog"),t("Buffer / Integration","Simplify systems before Q2 - clean transition")],
+ayte:[t("W12 - Proof Drop 2 and Partner Conversations","Publish Proof Drop 2 - multi-OS evidence with at least 3 OSs represented"),t("W12 - Proof Drop 2 and Partner Conversations","Book 3 to 5 partner or sponsor conversations and send partner one-pager to warm contacts"),t("W12 - Proof Drop 2 and Partner Conversations","Test and refine NIA routing based on 6 weeks of data")],
+enf:[t("Phase 2 - Infrastructure","Build office, store and staff welfare facilities for core operations team - Task 2.11"),t("Phase 4 - Operating Readiness Gate 1","Complete Gate 1 checklist - water, security, quarantine, offtake terms, ration, vet protocol, traceability and finance controls all confirmed")],
+accessnav:[t("Case Tools","Create consent and case notes templates; assign case handling roles")]},
+
+"2026-W27":{label:"29 Jun - 4 Jul - Q1 Week 13 - Review",
+personal:[t("Quarter Review","Q1 OKR scoring - rate all 6 pillars Red / Yellow / Green - produce Q1 review"),t("Quarter Review","Set Q2 action plan and define top carry-forwards")],
+ayte:[t("W13 - 90-Day Learning Report and Q2 Planning","Review product performance - completion rates, dropout, proof quality per product and NIA accuracy"),t("W13 - 90-Day Learning Report and Q2 Planning","Draft 90-day learning report and make go/no-go decisions for Q2"),t("W13 - 90-Day Learning Report and Q2 Planning","Target check: 150 enrolments and 75 proof-bearing completions - set Q2 cohort schedule"),t("Stewardship Governance","Produce written Q1 stewardship note: targets met, missed, and course-correction decisions")],
+enf:[t("Phase 6 - Stocking CRITICAL","Gate 1 conditions met - draw first working-capital tranche for Cohort A - Task 6.1"),t("Phase 6 - Stocking","Procure Cohort A: 500 cattle at 300 kg target intake - KES 89,000/head delivered - Task 6.2")],
+accessnav:[t("Q1 Review","Confirm Q1 institutional setup complete before Q2 field launch")]},
+
+"2026-W28":{label:"5 - 11 Jul - Q2 Week 1",
+personal:[t("Personal Governance","Reconfirm Q2 priorities and define monthly scorecard tracking"),t("Personal Governance","Recommit to top-3 weekly priorities format")],
+ayte:[t("W14 - Q2 Launch All 5 OSs","Scale all 5 OS cohorts into Q2 rhythm and onboard new cohorts from NIA pipeline"),t("W14 - Q2 Launch All 5 OSs","Launch WTA Stay beta with first cohort - target 25+ users"),t("W14 - Q2 Launch All 5 OSs","Publish Earn Season launch campaign and brief ambassadors on Q2 targets"),t("W14 - Q2 Launch All 5 OSs","Target 200 cumulative enrolments by end of week")],
+enf:[t("Phase 6 - Stocking","Receive, tag, weigh and quarantine Cohort A - first 14 days determine performance - Task 6.3"),t("Phase 6 - Stocking","Feed and monitor Cohort A through transition ration - monitor intake, water and illness daily - Task 6.4")],
+accessnav:[t("Benefits Navigator Pilot","Map NCPWD and related service pathways")]},
+
+"2026-W29":{label:"12 - 18 Jul - Q2 Week 2",
+personal:[t("Spiritual Alignment","Start monthly reflection journal and practise short mid-day reset pauses"),t("Spiritual Alignment","Protect first monthly deep reset - build emotional steadiness")],
+ayte:[t("W15 - Mini Products Launch","Launch Steady Your System Mini and Read the Game Mini"),t("W15 - Mini Products Launch","Promote Micro-to-Mini progression pathways and track conversion rate"),t("W15 - Mini Products Launch","Target first Mini completions within 3 weeks of launch")],
+enf:[t("Phase 6 - Stocking","Procure and receive Cohort B: 500 cattle - do not restock if Cohort A intake problems unresolved - Task 6.5"),t("Phase 6 - Stocking","Quarantine and transition Cohort B - apply all lessons from Cohort A - Task 6.6")],
+accessnav:[t("Benefits Navigator Pilot","Prepare step-by-step checklists for registration, benefits, exemptions and referrals")]},
+
+"2026-W30":{label:"19 - 25 Jul - Q2 Week 3",
+personal:[t("Health / Wellbeing","Review movement adherence and add beauty and self-renewal block"),t("Health / Wellbeing","Refine recovery routine for more consistent vitality")],
+ayte:[t("W16 - Venture Builder: From Hustle to Structure","Launch From Hustle to Structure cohort - Offer Design, Pricing and Customer Flow"),t("W16 - Venture Builder: From Hustle to Structure","Run Earn Season offer submission event and collect first income activation proofs"),t("W16 - Venture Builder: From Hustle to Structure","Verify first income proofs and issue Venture Builder Passport badges - target 20 submissions")],
+enf:[t("Phase 6 - First Cycle","Feed, weigh and manage first full rolling cycle - track feed cost per kg gained weekly - Task 6.10"),t("Phase 6 - Stocking","Procure and receive Cohort C: 500 cattle - yard approaching steady-state stocking - Task 6.7")],
+accessnav:[t("Benefits Navigator Pilot","Identify partner hospitals, OPDs and assessors; prepare clinic workflow")]},
+
+"2026-W31":{label:"26 Jul - 1 Aug - Q2 Week 4",
+personal:[t("Venture / Wealth","Clarify current offers and set quarterly revenue targets"),t("Venture / Wealth","Identify one repeatable process to document - produce first SOP candidate")],
+ayte:[t("W17 - Inner Stability: Build Your Rhythm and Reach for Support","Launch Build Your Rhythm stage and Reach for Support Micro product"),t("W17 - Inner Stability: Build Your Rhythm and Reach for Support","Ensure safeguarding referral pathway is tested and functioning"),t("W17 - Inner Stability: Build Your Rhythm and Reach for Support","Publish Proof Drop 3 - Inner Stability deep evidence - target 100+ IS enrolments cumulative")],
+enf:[t("Phase 6 - Stocking","Quarantine and transition Cohort C - maintain strict sick-bay isolation - Task 6.8"),t("Phase 6 - Stocking","Procure operating buffer Cohort D - maintains 1,667 active animals for 100-day rolling cycle - Task 6.9")],
+accessnav:[t("Completion Clinics","Run first completion clinics (target: 2 per month)")]},
+
+"2026-W32":{label:"2 - 8 Aug - Q2 Week 5",
+personal:[t("Brand / Influence","Begin publishing consistently and create content tracker"),t("Brand / Influence","Publish 2 to 3 high-value pieces and activate visibility rhythm")],
+ayte:[t("W18 - Work Readiness: Decision Mode","Launch Decision Mode cohort - Opportunity Navigation and Job Search Action"),t("W18 - Work Readiness: Decision Mode","Publish Digital Reputation and Modern Work Intelligence content"),t("W18 - Work Readiness: Decision Mode","Collect digital credibility audit proofs and send updated evidence memo to warm partners"),t("W18 - Work Readiness: Decision Mode","Target 150+ Work Readiness enrolments cumulative and 60+ readiness completions")],
+enf:[t("Phase 7 - Stabilisation Gate 2","Review Cohort A first 30-day ADG and feed intake - adjust ration before losses compound"),t("Phase 7 - Stabilisation","Continue feeding and managing all active cohorts in full rolling cycle")],
+accessnav:[t("Completion Clinics","Mobilise beneficiaries through OPDs and local partners")]},
+
+"2026-W33":{label:"9 - 15 Aug - Q2 Week 6",
+personal:[t("Brand / Relationships","Reach out to strategic contacts and follow up on warm relationships"),t("Brand / Relationships","Log introductions and responses - update outreach tracker")],
+ayte:[t("W19 - Life Relationships: Boundaries and Trust","Scale Life Relationships cohort - Set Clear Boundaries and Build Real Trust"),t("W19 - Life Relationships: Boundaries and Trust","Publish Digital Boundaries and Online Relationship Safety content"),t("W19 - Life Relationships: Boundaries and Trust","Collect boundary and trust plan proofs - target 80+ cumulative enrolments")],
+enf:[t("Phase 7 - Stabilisation Gate 3","Sell Cohort A and reconcile carcass weights against target - validate dressing percentage - Task 7.1"),t("Phase 7 - Stabilisation","Prepare first cohort batch P&L and investor performance memo - Task 7.2")],
+accessnav:[t("Completion Clinics","Provide form-filling support; follow up incomplete cases; track drop-off reasons")]},
+
+"2026-W34":{label:"16 - 22 Aug - Q2 Week 7",
+personal:[t("Home / Family","Review household routines and protect family blocks for the month"),t("Home / Family","Simplify one recurring household decision area")],
+ayte:[t("W20 - Emerging Leaders: Read Systems and Lead People","Scale Emerging Leaders to Read Systems and Lead People"),t("W20 - Emerging Leaders: Read Systems and Lead People","Publish Digital Responsibility and Public Judgment content"),t("W20 - Emerging Leaders: Read Systems and Lead People","Collect system and stakeholder map proofs - target 80+ cumulative enrolments")],
+enf:[t("Phase 7 - Stabilisation","Begin monthly restocking from sale proceeds and revolving facility - Task 7.3"),t("Phase 7 - Stabilisation","Build 3-month debt-service reserve from surplus cash - Task 7.5")],
+accessnav:[t("Operational Partnerships","Engage OPDs, county disability actors and hospitals")]},
+
+"2026-W35":{label:"23 - 29 Aug - Q2 Week 8",
+personal:[t("Personal Governance","Audit top-3 completion rate and assess time leakage"),t("Personal Governance","Tighten decision filters and calendar protection")],
+ayte:[t("W21 - Mid-Q2 Review and Proof Drop 4","Mid-Q2 performance review - completion rates, proof quality and OS distribution"),t("W21 - Mid-Q2 Review and Proof Drop 4","Publish Proof Drop 4 - multi-OS evidence with at least 4 OSs represented"),t("W21 - Mid-Q2 Review and Proof Drop 4","Ambassador performance review - target 400 cumulative enrolments and 200 proof completions"),t("Stewardship Governance","Confirm Hard Stop discipline: proof completions must exceed 350 cumulative by end of Q3")],
+enf:[t("Phase 7 - Stabilisation","Achieve steady 500 cattle per month sale rhythm - stabilise before scaling - Task 7.4"),t("Phase 7 - Stabilisation","Begin asset facility amortisation after grace period - Task 7.6")],
+accessnav:[t("Operational Partnerships","Engage employers and assistive technology actors; develop partner directory")]},
+
+"2026-W36":{label:"30 Aug - 5 Sep - Q2 Week 9",
+personal:[t("Venture / Wealth and Brand","Align content topics to offers and identify which visibility themes attract best conversations"),t("Venture / Wealth and Brand","Strengthen public-market alignment")],
+ayte:[t("W22 - WTA Grow Beta and Career Capital","Advance WTA beta users from Stay to Grow stage"),t("W22 - WTA Grow Beta and Career Capital","Publish Visible Performance and Reliability content"),t("W22 - WTA Grow Beta and Career Capital","Collect adaptation trackers and 90-day plan reviews - target 50+ WTA users cumulative")],
+enf:[t("Phase 7 - Stabilisation","Monthly investor reporting and weekly dashboard review - confirm margin, ADG and payment on track"),t("Phase 7 - Stabilisation","Confirm revolving working capital is cycling correctly through sale proceeds and restocking")],
+accessnav:[t("Operational Partnerships","Agree referral channels and non-competitive collaboration approach")]},
+
+"2026-W37":{label:"6 - 12 Sep - Q2 Week 10",
+personal:[t("Health and Spiritual Alignment","Review energy patterns and emotional triggers - adjust recovery and pause rituals"),t("Health and Spiritual Alignment","Improve self-regulation and energy management")],
+ayte:[t("W23 - Venture Builder: Growth Mode","Launch Growth Mode cohort - Repeat Sales and Retention and Cashflow Discipline"),t("W23 - Venture Builder: Growth Mode","Collect cashflow trackers and growth dashboard proofs"),t("W23 - Venture Builder: Growth Mode","Target 250+ Venture Builder enrolments and 80+ verified income activations cumulative")],
+enf:[t("Phase 8 - Scale-Up Gate Decision","Six-month operating review - ADG, mortality, dressing %, feed cost and buyer payment - Task 8.1"),t("Phase 8 - Scale-Up","Gate before 600/month ramp - three consecutive positive batch P&Ls required")],
+accessnav:[t("Community Awareness","Conduct rights and services awareness sessions")]},
+
+"2026-W38":{label:"13 - 19 Sep - Q2 Week 11",
+personal:[t("Quarter Review","Review dashboard, scorecards, SOP progress, outreach and family rhythm"),t("Quarter Review","Decide what to scale or stop - produce Q2 review summary")],
+ayte:[t("W24 - Partner Pack and Sponsor Conversations","Complete sponsor and partner pack and draft institutional offer menus for universities, TVETs and employers"),t("W24 - Partner Pack and Sponsor Conversations","Hold 3 to 5 serious partner conversations - target at least 1 LOI or pilot commitment in pipeline"),t("Stewardship Governance","Review audit-verified completion rate — target 30% among sponsor-facing proof by year-end")],
+enf:[t("Phase 8 - Scale-Up","Add feed bunks, troughs and pen reinforcement for 600/month flow if gate approved - Task 8.2"),t("Phase 8 - Scale-Up","Secure additional offtake capacity for 600 cattle per month - Task 8.3")],
+accessnav:[t("Community Awareness","Create practical information flyers/messages for WhatsApp and community meetings")]},
+
+"2026-W39":{label:"20 - 26 Sep - Q2 Week 12",
+personal:[t("Buffer / Integration","Complete unfinished SOP or outreach actions - archive low-value tasks"),t("Buffer / Integration","Prep Q3 entry with cleaner priorities")],
+ayte:[t("W25 - Proof Drop 5 and Mid-Year Evidence Review","Publish Proof Drop 5 - sponsor-facing data snapshot across all 5 OSs"),t("W25 - Proof Drop 5 and Mid-Year Evidence Review","Build KPI dashboard summary for partners and review NIA diagnostic accuracy"),t("W25 - Proof Drop 5 and Mid-Year Evidence Review","Target check: 700 cumulative enrolments and 350 proof completions")],
+enf:[t("Phase 8 - Scale-Up","Expand sourcing pipeline and transporter redundancy - Task 8.4"),t("Phase 8 - Scale-Up","Increase silage and hay reserve to support 600 exits per month - scale feed before scaling cattle - Task 8.5")],
+accessnav:[t("Community Awareness","Document common beneficiary questions and barriers")]},
+
+"2026-W40":{label:"27 Sep - 3 Oct - Q2 to Q3 Transition",
+personal:[t("Mid-Year Recalibration","Review full April to September performance - identify top systems and biggest drag points"),t("Mid-Year Recalibration","Produce mid-year strategic review")],
+ayte:[t("W26 - Q2 Close and Q3 Planning","Run Q2 OKR scoring - Red / Yellow / Green per key result"),t("W26 - Q2 Close and Q3 Planning","Identify Q3 priority adjustments and set Q3 cohort targets and product build list"),t("W26 - Q2 Close and Q3 Planning","Document learnings from each OS - brief team on Q3 strategy"),t("Stewardship Governance","Produce written Q2 stewardship note and confirm Q3 governance posture")],
+enf:[t("Phase 8 - Scale-Up","Ramp monthly exits from 500 to 600 subject to gate approval - do not scale if margin or buyer payment weakens - Task 8.6"),t("Phase 8 - Scale-Up","Expand sourcing and confirm infrastructure additions complete before scaling")],
+accessnav:[t("Q2 Review","Review clinic completion rates and partner engagement before Q3")]},
+
+"2026-W41":{label:"4 - 10 Oct - Q3 Week 1",
+personal:[t("Personal Governance","Remove non-essential commitments and refine dashboard"),t("Personal Governance","Tighten weekly planning to highest-leverage priorities")],
+ayte:[t("W27 - Passport v1 Build Begins","Begin Passport v1 build - OS-specific identities for all 5 OSs"),t("W27 - Passport v1 Build Begins","Map proof cards to updated Passport identities and audit v0 active profiles"),t("W27 - Passport v1 Build Begins","Set verification tier targets for Q3 - target 300+ active Passport profiles cumulative")],
+enf:[t("Phase 7 - Stabilisation","Maintain 500 to 600 cattle per month sale rhythm and monthly restocking discipline"),t("Phase 7 - Stabilisation","Monthly investor reporting - confirm batch margins, ADG and payment discipline on track")],
+accessnav:[t("PWD-to-Work Pipeline","Develop candidate intake and profiling tools")]},
+
+"2026-W42":{label:"11 - 17 Oct - Q3 Week 2",
+personal:[t("Venture / Wealth","Strengthen primary growth engine and reduce attention on weak ventures"),t("Venture / Wealth","Clarify scaling priorities and produce cleaner portfolio allocation")],
+ayte:[t("W28 - Work Readiness Prove and WTA Advance","Launch Decision Mode Prove level and collect portfolio-grade readiness packs"),t("W28 - Work Readiness Prove and WTA Advance","Advance WTA beta to Advance stage - collect reputation and positioning proofs"),t("W28 - Work Readiness Prove and WTA Advance","Begin Kenya Proof Report outline - target 20+ Prove-level completions and 40 WTA proofs cumulative")],
+enf:[t("Phase 7 - Stabilisation","Review feed cost per kg gained - adjust ration if ADG is below target"),t("Phase 7 - Stabilisation","Check debt-service reserve balance - confirm repayment schedule is active and funded")],
+accessnav:[t("PWD-to-Work Pipeline","Define job-readiness support process and create employer engagement pitch")]},
+
+"2026-W43":{label:"18 - 24 Oct - Q3 Week 3",
+personal:[t("Venture / Wealth","Document SOP #2 and SOP #3 and delegate one recurring process"),t("Venture / Wealth","Set stronger monthly revenue review rhythm")],
+ayte:[t("W29 - Inner Stability Mini Depth and Proof Drop 6","Build and launch Steady Your System Mini and Build Your Rhythm Mini"),t("W29 - Inner Stability Mini Depth and Proof Drop 6","Collect regulation and rhythm proofs - validate support referral pathway"),t("W29 - Inner Stability Mini Depth and Proof Drop 6","Publish Proof Drop 6 - Inner Stability deep evidence - target 150+ IS completions cumulative")],
+enf:[t("Phase 7 - Stabilisation","Monthly operating review - ADG, mortality, dressing %, buyer payment and feed cost all reviewed"),t("Phase 7 - Stabilisation","Maintain procurement quality - buy cattle only if projected margin survives")],
+accessnav:[t("PWD-to-Work Pipeline","Prepare disability confidence session for employers; define interview accommodation workflow")]},
+
+"2026-W44":{label:"25 - 31 Oct - Q3 Week 4",
+personal:[t("Brand / Influence","Double down on best-performing message pillars and increase publishing consistency"),t("Brand / Influence","Strengthen authority positioning")],
+ayte:[t("W30 - Venture Builder: Growth Mode Deepen","Deepen Growth Mode cohort - Scaling Systems and Founder Control"),t("W30 - Venture Builder: Growth Mode Deepen","Collect growth dashboard and reinvestment plan proofs"),t("W30 - Venture Builder: Growth Mode Deepen","Push to 100 verified income activations milestone and publish income activation stories")],
+enf:[t("Phase 8 - Scale-Up","Confirm 600/month ramp is stable - monitor mortality below 2% and dressing % above base case"),t("Phase 8 - Scale-Up","Confirm secondary buyer relationships active and payment days within 14-day target")],
+accessnav:[t("Employer Engagement","Identify and approach at least 5 employers")]},
+
+"2026-W45":{label:"1 - 7 Nov - Q3 Week 5",
+personal:[t("Relationships","Schedule meaningful collaboration or opportunity conversations"),t("Relationships","Deepen strategic follow-ups and build stronger opportunity pipeline")],
+ayte:[t("W31 - Emerging Leaders: Lead Change","Launch Lead Change cohort - Initiative Design, Planning and Public Action"),t("W31 - Emerging Leaders: Lead Change","Collect initiative plans, stakeholder maps and accountability reports"),t("W31 - Emerging Leaders: Lead Change","Run ambassador leadership cohort alongside Lead Change - target 50+ EL completions")],
+enf:[t("Phase 7 - Stabilisation","Quarterly investor review - confirm scale performance, batch margins and operational stability"),t("Phase 7 - Stabilisation","Maintain revolving working capital discipline - sale proceeds recycle into monthly restocking")],
+accessnav:[t("Employer Engagement","Conduct employer sensitisation meetings; source internships/jobs/work experience")]},
+
+"2026-W46":{label:"8 - 14 Nov - Q3 Week 6",
+personal:[t("Health / Wellbeing","Review sleep rhythm and energy trend - refine body care and restoration routines"),t("Health / Wellbeing","Remove one draining habit and strengthen energy protection")],
+ayte:[t("W32 - Life Relationships: Repair and Choose and Proof Drop 7","Complete Life Relationships curriculum through Repair and Choose stage"),t("W32 - Life Relationships: Repair and Choose and Proof Drop 7","Collect relationship judgment guide proofs - target 100+ LR completions cumulative"),t("W32 - Life Relationships: Repair and Choose and Proof Drop 7","Publish Proof Drop 7 - Life Relationships and Emerging Leaders evidence")],
+enf:[t("Phase 7 - Stabilisation","Investor performance memo - batch P&L reviewed and corrective actions approved"),t("Phase 7 - Stabilisation","Confirm feed stock reserve at minimum 30-day cover at all times")],
+accessnav:[t("Employer Engagement","Shortlist candidates and support interview preparation/accommodations")]},
+
+"2026-W47":{label:"15 - 21 Nov - Q3 Week 7",
+personal:[t("Home / Family","Improve family support systems and reduce loose ends"),t("Home / Family","Strengthen weekly household review habit")],
+ayte:[t("W33 - Partner Pipeline Strengthening","Follow up on all Q2 partner conversations and hold 3+ formal partner meetings"),t("W33 - Partner Pipeline Strengthening","Negotiate pilot terms, LOI drafts or sponsorship commitments"),t("W33 - Partner Pipeline Strengthening","Send updated Kenya proof dashboard to 5+ institutions - target LOI or pilot terms with 2 partners")],
+enf:[t("Phase 8 - Scale-Up Review","Six-month scale performance review - confirm ADG, mortality, dressing %, feed and buyer payment hold at 600/month"),t("Phase 8 - Scale-Up Review","Produce scale readiness report for investor review")],
+accessnav:[t("Assistive Access Model","Map suppliers, assessors, repair providers and financing options")]},
+
+"2026-W48":{label:"22 - 28 Nov - Q3 Week 8",
+personal:[t("Spiritual Alignment","Deepen monthly reset and review journal patterns"),t("Spiritual Alignment","Reinforce inner authority before year-end pressure")],
+ayte:[t("W34 - Passport v1 Launch","Launch Passport v1 with OS-specific identities across all 5 OSs and migrate v0 profiles"),t("W34 - Passport v1 Launch","Issue OS-specific proof and share cards and publish Proof Drop 8 - Passport v1 showcase"),t("W34 - Passport v1 Launch","Target 400+ active Passport profiles cumulative and 300+ proof cards issued"),t("Stewardship Governance","Phase 2 Institutional Trust: present Kenya Proof Data formally to employer/university/TVET partners")],
+enf:[t("Phase 8 - Scale-Up","Confirm 600/month ramp stable across three consecutive months before further decisions"),t("Phase 8 - Scale-Up","Review silage and hay reserve - ensure feed buffer supports higher throughput")],
+accessnav:[t("Assistive Access Model","Create referral pathway for assistive devices and tools-of-trade")]},
+
+"2026-W49":{label:"29 Nov - 5 Dec - Q3 Week 9",
+personal:[t("Boundaries and Delegation","Identify friction from over-responsibility - delegate, defer or decline low-value tasks"),t("Boundaries and Delegation","Reduce drag and increase leverage")],
+ayte:[t("W35 - Kenya Proof Report Writing","Draft Kenya Proof Report Sections 1 to 3 - executive summary, OS-by-OS data and product performance review"),t("W35 - Kenya Proof Report Writing","Compile KPI spine results vs 2026 targets and collect learner movement stories for case studies")],
+enf:[t("Year 2 Planning","Begin Year 2 planning - confirm infrastructure, procurement and market targets for next cycle"),t("Year 2 Planning","Review buyer relationships and offtake terms for Year 2 volume commitments")],
+accessnav:[t("Assistive Access Model","Design needs assessment template and aftercare/maintenance follow-up structure")]},
+
+"2026-W50":{label:"6 - 12 Dec - Q3 Week 10",
+personal:[t("Integrated Review","Review performance across all six pillars - identify compounding habits and weak systems"),t("Integrated Review","Produce clear view of what is working across all ventures")],
+ayte:[t("W36 - Product Performance Review","Review all live products against performance data - completion rate, proof quality and dropout"),t("W36 - Product Performance Review","Remove or pause weak products and confirm live catalogue within 28 to 39 cap")],
+enf:[t("Year 2 Planning","Quarterly investor report - confirm 600/month performance, batch margins and operational stability"),t("Year 2 Planning","Maintain sourcing quality at higher volume - do not fill pens blindly")],
+accessnav:[t("Evidence & Learning","Collect pilot data and analyse bottlenecks in registration/benefits/employer uptake")]},
+
+"2026-W51":{label:"13 - 19 Dec - Q3 Week 11",
+personal:[t("Quarter Review","Capture lessons, metrics and incomplete items - define what must carry into Q4"),t("Quarter Review","Produce Q3 review and Q4 direction")],
+ayte:[t("W37 - Final KPI Push and Proof Archive","Final NIA push to 2,500 diagnostics - final enrolment push to 1,500 - final proof push to 900 completions"),t("W37 - Final KPI Push and Proof Archive","Final Passport push to 500 active profiles - build multi-OS proof archive - complete 5 operating playbooks")],
+enf:[t("Year 2 Planning","Annual ENF review - full-year results against investment, infrastructure, livestock and commercial targets"),t("Year 2 Planning","Produce annual benchmark review and define Year 2 operational priorities")],
+accessnav:[t("Evidence & Learning","Document lessons learned and recurring barriers requiring advocacy or redesign")]},
+
+"2026-W52":{label:"20 - 26 Dec - Q3 Week 12 - Buffer",
+personal:[t("Buffer / Restoration","Light admin cleanup - protect rest and family time"),t("Buffer / Restoration","Enter final quarter with margin and restored capacity")],
+ayte:[t("W38 - Kenya Proof Report and 2027 Plan","Complete Kenya Proof Report - all sections finalised and submitted to Afrique Consult leadership"),t("W38 - Kenya Proof Report and 2027 Plan","Complete 2027 scale criteria document and hold 2026 retrospective - brief active partners on outcomes"),t("Stewardship Governance","Produce written Q3 stewardship note; confirm Hard Stop threshold was met")],
+enf:[t("Year-End Closure","Archive all 2026 farm records, financial files and investor reports - produce clean year-end closeout"),t("Year-End Closure","Draft Year 2 execution memo with objectives, capex triggers and weekly operating rhythm")],
+accessnav:[t("Q3 Review","Consolidate Year 1 field evidence ahead of Q4 review and advocacy push")]},
+
+"2027-W01":{label:"28 Dec - 3 Jan - Q4 Week 1",
+personal:[t("Annual Reset","Reopen full strategic plan and confirm final-quarter targets"),t("Annual Reset","Identify top unfinished outcomes and set final-quarter priorities")],
+ayte:[t("Q4 - Year Close","Close all open cohorts with final proof collection and issue final batch of Passport proof cards"),t("Q4 - Year Close","Send year-end learner recognition messages and archive all 2026 data"),t("Q4 - Year Close","Compare actuals to all KPI spine targets - score all 10 KPIs")],
+enf:[t("Year 2 - Stabilisation","Maintain 600 exits per month rhythm and monthly restocking discipline"),t("Year 2 - Stabilisation","Confirm debt-service reserve is fully funded and amortisation schedule on track")],
+accessnav:[t("Pilot Performance Review","Assess navigator results against completion metrics")]},
+
+"2027-W02":{label:"4 - 10 Jan - Q4 Week 2",
+personal:[t("Personal Governance","Review CEO review completion trend and strengthen dashboard quality"),t("Personal Governance","Clean backlog of stale commitments")],
+ayte:[t("Q4 - Annual Assessment","Score each KRA - pipeline, capability, income, passport, community and institutional readiness"),t("Q4 - Annual Assessment","Identify strongest and weakest layers across the 5-OS model"),t("Stewardship Governance","Produce final Q4 stewardship note and full-year governance scorecard")],
+enf:[t("Year 2 - Planning","Confirm Year 2 procurement, infrastructure and market targets"),t("Year 2 - Planning","Reassess financing terms and working capital needs against actual Year 1 data")],
+accessnav:[t("Pilot Performance Review","Review employer pipeline results and partner performance")]},
+
+"2027-W03":{label:"11 - 17 Jan - Q4 Week 3",
+personal:[t("Venture / Wealth","Review revenue performance across ventures and document SOP 4"),t("Venture / Wealth","Produce better visibility on business performance")],
+ayte:[t("Q4 - System Assessment","Assess founder-led 5-loop model - identify loops needing support, delegation or simplification"),t("Q4 - System Assessment","Produce clear support structure decisions for 2027 cycle")],
+enf:[t("Year 2 - Planning","Review compliance roadmap - veterinary certification, HACCP and cold-chain readiness milestones"),t("Year 2 - Planning","Produce finance readiness note for Year 2 operations")],
+accessnav:[t("Pilot Performance Review","Identify strongest demand area; update SOPs and workflows")]},
+
+"2027-W04":{label:"18 - 24 Jan - Q4 Week 4",
+personal:[t("Brand / Influence","Audit total visibility outputs, follow-ups and collaboration conversations"),t("Brand / Influence","Set final push targets and produce brand KPI gap analysis")],
+ayte:[t("Q4 - MEL Framework","Review KPI definitions, reporting cadence and dashboard cleanliness - close weak data gaps"),t("Q4 - MEL Framework","Produce improved MEL framework for 2027 operating cycle")],
+enf:[t("Year 2 - Planning","Identify and screen potential contract finishers for future overflow capacity"),t("Year 2 - Planning","Produce contract-finisher shortlist and Year 2 production readiness checklist")],
+accessnav:[t("Structured Advocacy","Prepare a brief on field bottlenecks")]},
+
+"2027-W05":{label:"25 - 31 Jan - Q4 Week 5",
+personal:[t("Spiritual Alignment","Review yearly ritual adherence and deepen reflection quality"),t("Spiritual Alignment","Build stronger inner integration for the year ahead")],
+ayte:[t("Q4 - Product Architecture Review","Review full offer stack - RESET, REBUILD, Portfolio Lab and Earn Season - simplify weak pieces"),t("Q4 - Product Architecture Review","Produce product architecture notes for 2027 cycle")],
+enf:[t("Year 2 - Planning","Update risk matrix with actual Year 1 disease, feed, market and expansion learnings"),t("Year 2 - Planning","Produce revised risk matrix for investor review")],
+accessnav:[t("Structured Advocacy","Hold stakeholder dialogue with relevant actors")]},
+
+"2027-W06":{label:"1 - 7 Feb - Q4 Week 6",
+personal:[t("Health / Wellbeing","Review total movement sessions, sleep adherence and energy patterns"),t("Health / Wellbeing","Produce health progress summary for the year")],
+ayte:[t("Q4 - Community Review","Review ambassador quality, campus pod performance and moderation needs"),t("Q4 - Community Review","Produce updated community and ambassador playbook for 2027")],
+enf:[t("Year 2 - Planning","Prioritise Year 2 farm system improvements - feed, storage, data capture and husbandry"),t("Year 2 - Planning","Produce Year 2 systems upgrade list")],
+accessnav:[t("Structured Advocacy","Advocate for improved responsiveness, accessibility and service clarity")]},
+
+"2027-W07":{label:"8 - 14 Feb - Q4 Week 7",
+personal:[t("Home / Family","Measure reduction in household and admin loose ends - refresh family systems"),t("Home / Family","Protect quality time blocks and produce stable life infrastructure")],
+ayte:[t("Q4 - Sponsor Conversion","Re-engage sponsor leads - refine deck based on feedback and package stronger outcome narratives"),t("Q4 - Sponsor Conversion","Improve sponsor conversion readiness before year-end")],
+enf:[t("Year 2 - Planning","Build ENF market pack - product promise, traceability story and buyer-facing credibility points"),t("Year 2 - Planning","Produce ENF market pack for Year 2 buyer conversations")],
+accessnav:[t("Structured Advocacy","Share anonymised evidence on barriers faced by PWDs")]},
+
+"2027-W08":{label:"15 - 21 Feb - Q4 Week 8",
+personal:[t("Venture / Wealth","Document SOP 5 and SOP 6 - finalise delegation map and capture what should scale next year"),t("Venture / Wealth","Produce delegation and systems milestone")],
+ayte:[t("Q4 - 2027 Expansion Model","Translate Kenya lessons into staged 2027 sequence - what is fixed, optional and staged later"),t("Q4 - 2027 Expansion Model","Produce sequenced next-year expansion model")],
+enf:[t("Year 2 - Expansion Map","Stage Year 2 infrastructure and livestock expansion - tied to occupancy and cashflow"),t("Year 2 - Expansion Map","Produce Year 2 phased expansion map")],
+accessnav:[t("Funding & Sustainability","Prepare concept notes and partnership deck")]},
+
+"2027-W09":{label:"22 - 28 Feb - Q4 Week 9",
+personal:[t("Full-Year OKR Review","Assess progress against all pillar OKRs - score achieved, partially achieved or deferred"),t("Full-Year OKR Review","Produce OKR completion review")],
+ayte:[t("Q4 - Institutional Doctrine","Capture non-negotiables - confirmed income only, refinement months, proof discipline and cluster lock rules"),t("Q4 - Institutional Doctrine","Produce institutional doctrine notes for 2027 cycle")],
+enf:[t("Year 2 - Planning","Confirm compliance roadmap milestones - HACCP, vet certification and cold-chain readiness"),t("Year 2 - Planning","Produce Year 2 compliance execution memo")],
+accessnav:[t("Funding & Sustainability","Package pilot results for funders and institutional partners")]},
+
+"2027-W10":{label:"1 - 7 Mar - Q4 Week 10",
+personal:[t("Strategic Consolidation","Identify habits, systems and priorities that most improved peace, profit, health and clarity"),t("Strategic Consolidation","Produce compounding systems list for next year")],
+ayte:[t("Q4 - Operating Toolkit","Finalise all templates, onboarding docs, scorecards and verification guides into one organised repository"),t("Q4 - Operating Toolkit","Produce complete AYTE operating toolkit for 2027 cycle")],
+enf:[t("Year 2 - Planning","Draft next-cycle execution memo with objectives, KRs, capex triggers and weekly operating rhythm"),t("Year 2 - Planning","Produce draft ENF annual execution memo for Year 2")],
+accessnav:[t("Funding & Sustainability","Test sponsored service slots or partnership-funded cases")]},
+
+"2027-W11":{label:"8 - 14 Mar - Q4 Week 11",
+personal:[t("2027 Planning","Draft 2027 planning memo - next-year themes, carry-forward projects and stopped activities"),t("2027 Planning","Produce draft 2027 strategic memo")],
+ayte:[t("Q4 - 2027 Planning Memo","Draft 2027/2028 execution memo with themes, targets and support needs for the new cycle"),t("Q4 - 2027 Planning Memo","Produce draft AYTE planning memo")],
+enf:[t("Year-End Closure","Finalise annual review, archive core files and organise farm records and dashboards"),t("Year-End Closure","Produce ENF year-end closeout")],
+accessnav:[t("Funding & Sustainability","Identify Year 2 funding targets")]},
+
+"2027-W12":{label:"15 - 21 Mar - Q4 Week 12",
+personal:[t("Year-End Closure","Finalise annual review, archive completed projects and organise dashboards for next cycle"),t("Year-End Closure","Produce year-end closeout")],
+ayte:[t("Q4 - Year-End Closeout","Archive Kenya proof-year cycle, finalise all reports, organise evidence folders and close open loops"),t("Q4 - Year-End Closeout","Produce clean AYTE year-end closeout")],
+enf:[t("Year 2 - Transition","Confirm Year 2 procurement, staffing and operational targets are locked and funded"),t("Year 2 - Transition","Produce clean transition into Year 2 operating cycle")],
+accessnav:[t("Year-End Closure","Consolidate Year 1 learning into a stronger delivery model")]},
+
+"2027-W13":{label:"22 - 28 Mar - Q4 Week 13 - Buffer",
+personal:[t("Buffer / Transition","Hold light week for reflection, recovery and transition into next planning year"),t("Buffer / Transition","Produce clean transition into next cycle")],
+ayte:[t("Buffer / Transition","Hold lighter week for reflection, reset and final planning migration into new operating cycle"),t("Buffer / Transition","Produce smooth AYTE strategic transition")],
+enf:[t("Buffer / Transition","Light week for cleanup, reflection and transition into Year 2 operating cycle"),t("Buffer / Transition","Produce clean ENF transition into Year 2")],
+accessnav:[t("Year-End Closure","Produce Year 1 closeout report and Year 2 priorities")]}
+
+
+
+};
+
+function getWeekData(date) {
+  var key = getWeekKey(date);
+  if (WEEK_TASKS[key]) return {key:key, data:WEEK_TASKS[key]};
+  var monday = getMondayOf(date); var sunday = new Date(monday); sunday.setDate(sunday.getDate()+6);
+  return {key:key, data:{label:fmtDate(monday)+' - '+fmtDate(sunday),
+    personal:[t("Personal Governance","Complete weekly CEO review and top-3 priority check")],
+    ayte:[t("Operating Rhythm","Review active OS cohorts, NIA pipeline and Passport progress")],
+    enf:[t("Operating Rhythm","Review cattle performance, feed inventory and buyer payment status")],
+    accessnav:[t("Operating Rhythm","Review navigator caseload, partner follow-ups and funding pipeline")]}};
+}
+
+</script>
+<script>
+/* ===== workplan-ui.js ===== */
+// ── WORKPLAN-UI.JS ────────────────────────────────────────────────────────────
+// Weekly Workplan tab, Dashboard (home), traffic-light summary, CEO score/intention.
+// ─────────────────────────────────────────────────────────────────────────────
+
+var wpCurrentDate = new Date();
+var dashWeekDate = new Date();
+
+var WP_SECTIONS = [
+  { key:'personal',  label:'Personal — 6 Pillars', color:'#6B5FD4', bg:'#EEEDFB', tc:'#3730A3' },
+  { key:'ayte',       label:'Afrique / AYTE',       color:'#C44F7A', bg:'#FAE8F0', tc:'#7D2550' },
+  { key:'enf',        label:'Eden Flavours',         color:'#1A8F68', bg:'#E0F4EC', tc:'#0A5C42' },
+  { key:'accessnav',  label:'AccessNavigator',       color:'#9A3412', bg:'#FDEAE3', tc:'#7C2D12' }
+];
+
+// ── NAVIGATE (Weekly Workplan) ────────────────────────────────────────────────
+function wpGoToToday(){ wpCurrentDate=new Date(); renderWorkplan(); }
+function wpPrevWeek(){ wpCurrentDate.setDate(wpCurrentDate.getDate()-7); renderWorkplan(); }
+function wpNextWeek(){ wpCurrentDate.setDate(wpCurrentDate.getDate()+7); renderWorkplan(); }
+
+// ── TRAFFIC LIGHT HELPERS ─────────────────────────────────────────────────────
+function tlStatus(done, total) {
+  if (total === 0) return 'none';
+  if (done === total) return 'green';
+  if (done === 0) return 'red';
+  return 'amber';
+}
+function tlColor(status) { return { green:'#1A8F68', amber:'#A8690F', red:'#C44F7A', none:'#A49D90' }[status]; }
+function tlLabel(status) { return { green:'Done', amber:'In Progress', red:'Not Started', none:'No tasks' }[status]; }
+function tlPillClass(status) { return { green:'tl-pill-green', amber:'tl-pill-amber', red:'tl-pill-red', none:'tl-pill-amber' }[status]; }
+
+// ── SVG RING CHART ─────────────────────────────────────────────────────────────
+function svgRing(pct, color, size) {
+  size = size || 84;
+  var stroke = 9;
+  var r = (size - stroke) / 2;
+  var c = 2 * Math.PI * r;
+  var offset = c * (1 - pct / 100);
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'+
+    '<circle cx="'+(size/2)+'" cy="'+(size/2)+'" r="'+r+'" fill="none" stroke="var(--surface2)" stroke-width="'+stroke+'"/>'+
+    '<circle cx="'+(size/2)+'" cy="'+(size/2)+'" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="'+stroke+'" '+
+      'stroke-dasharray="'+c+'" stroke-dashoffset="'+offset+'" stroke-linecap="round" '+
+      'transform="rotate(-90 '+(size/2)+' '+(size/2)+')" style="transition:stroke-dashoffset 0.5s ease"/>'+
+  '</svg>';
+}
+
+// ── VENTURE PROGRESS CALCULATION ──────────────────────────────────────────────
+function ventureProgress(key) {
+  var sections = GOALS[key] || [];
+  var done = 0, total = 0;
+  var incomplete = [];
+  sections.forEach(function(sec) {
+    sec.tasks.forEach(function(taskText, i) {
+      total++;
+      if (state.checks[goalKey(sec.id, taskText)]) { done++; }
+      else { incomplete.push({ section: sec.title, text: taskText }); }
+    });
+  });
+  return { done: done, total: total, pct: total ? Math.round(done/total*100) : 0, incomplete: incomplete };
+}
+
+// ── DASHBOARD (HOME) ───────────────────────────────────────────────────────────
+var DASH_VENTURES = [
+  { key:'personal',  label:'Personal',     color:'#6B5FD4' },
+  { key:'ayte',       label:'Afrique/AYTE', color:'#C44F7A' },
+  { key:'enf',        label:'Eden Flavours',color:'#1A8F68' },
+  { key:'accessnav',  label:'AccessNav',    color:'#9A3412' }
+];
+
+function renderDashboard() {
+  renderDashCards();
+  renderDashCompare();
+  renderDashWeekPanel();
+}
+
+// This week's workplan tasks for one venture
+function weekProgress(key) {
+  var saved = wpEnsureWeek(new Date());
+  var tasks = saved[key] || [];
+  var done = tasks.filter(function(t){ return t.done; }).length;
+  var open = tasks.filter(function(t){ return !t.done; });
+  open.sort(function(a,b){ return (b.flag?1:0)-(a.flag?1:0); });   // starred first
+  return { done:done, total:tasks.length, pct: tasks.length ? Math.round(done/tasks.length*100) : 0, open:open };
+}
+
+function renderDashCards() {
+  var html = '<div class="dash-grid">';
+  DASH_VENTURES.forEach(function(v) {
+    var prog = ventureProgress(v.key);
+    var wk   = weekProgress(v.key);
+    var status = tlStatus(prog.done, prog.total);
+    var next, nextLabel;
+    if (wk.open.length) {
+      nextLabel = 'Up next this week';
+      next = wk.open.slice(0,3).map(function(t){
+        return '<div class="dash-urgent-item">'+(t.flag?'<span class="dash-star">&#9733;</span> ':'')+esc(t.text)+'</div>';
+      }).join('');
+    } else if (prog.incomplete.length) {
+      nextLabel = wk.total ? 'Week done — next year goals' : 'Next year goals';
+      next = prog.incomplete.slice(0,3).map(function(u){ return '<div class="dash-urgent-item">'+esc(u.text)+'</div>'; }).join('');
+    } else {
+      nextLabel = 'Up next';
+      next = '<div class="dash-urgent-empty">All caught up — nothing pending</div>';
+    }
+    html += '<div class="dash-card">'+
+      '<div class="dash-card-top">'+
+        '<div class="goal-color-dot" style="background:'+v.color+'"></div>'+
+        '<div class="dash-card-name">'+v.label+'</div>'+
+        '<span class="dash-status-pill '+tlPillClass(status)+'">'+tlLabel(status)+'</span>'+
+      '</div>'+
+      '<div class="dash-ring-row">'+
+        '<div class="dash-ring-col">'+
+          '<div class="dash-ring-wrap">'+svgRing(prog.pct, v.color)+'<div class="dash-ring-num">'+prog.pct+'%</div></div>'+
+          '<div class="dash-ring-cap">Year goals</div>'+
+        '</div>'+
+        '<div class="dash-urgent">'+
+          '<div class="dash-week-line"><span>This week</span><span>'+wk.done+' of '+wk.total+' tasks</span></div>'+
+          '<div class="dash-week-bar"><div style="width:'+wk.pct+'%;background:'+v.color+'"></div></div>'+
+          '<div class="dash-urgent-label">'+nextLabel+'</div>'+ next +
+        '</div>'+
+      '</div>'+
+    '</div>';
+  });
+  html += '</div>';
+  document.getElementById('dash-cards').innerHTML = html;
+}
+
+function compareBar(pct, color, light) {
+  return '<div class="compare-bar-bg"><div class="compare-bar-fill" style="width:'+Math.max(pct,6)+'%;background:'+color+(light?'80':'')+'">'+
+    (pct>=12?'<span>'+pct+'%</span>':'')+'</div></div>'+
+    '<div class="compare-pct">'+(pct<12?pct+'%':'')+'</div>';
+}
+
+function renderDashCompare() {
+  var html = '<div class="compare-legend"><span>Year goals</span><span>This week</span></div>';
+  DASH_VENTURES.forEach(function(v) {
+    var prog = ventureProgress(v.key);
+    var wk   = weekProgress(v.key);
+    html += '<div class="compare-row">'+
+      '<div class="compare-label">'+v.label+'</div>'+
+      '<div class="compare-pair">'+
+        '<div class="compare-line">'+compareBar(prog.pct, v.color)+'</div>'+
+        '<div class="compare-line week">'+compareBar(wk.pct, v.color, true)+'</div>'+
+      '</div>'+
+    '</div>';
+  });
+  document.getElementById('dash-compare').innerHTML = html;
+}
+
+function renderDashWeekPanel() {
+  var key = getWeekKey(dashWeekDate);
+  if (!state.ceo) state.ceo = {};
+  if (!state.ceo[key]) state.ceo[key] = { score:0, intention:'' };
+  var rec = state.ceo[key];
+  var scoreColor = rec.score>=7 ? '#1A8F68' : rec.score>=4 ? '#A8690F' : rec.score ? '#C44F7A' : 'var(--text3)';
+
+  var prevDate = new Date(dashWeekDate); prevDate.setDate(prevDate.getDate()-7);
+  var prev = state.ceo[getWeekKey(prevDate)];
+  var html = '<div class="dweek-card">'+
+    (prev && prev.intention && prev.intention.trim() ?
+      '<div class="dweek-last"><div class="dweek-last-label">The intention you set last week</div>'+
+      '<div class="dweek-last-text">'+esc(prev.intention)+'</div></div>' : '')+
+    '<div class="dweek-top">'+
+      '<div class="dweek-score-num" style="color:'+scoreColor+'">'+(rec.score||'—')+'</div>'+
+      '<div><div class="dweek-score-label">'+getWeekLabel(dashWeekDate)+'</div>'+
+      '<div class="dweek-score-sub">Rate this week 1 (difficult) to 10 (exceptional)</div></div>'+
+    '</div>'+
+    '<div class="dweek-score-row">'+
+    [1,2,3,4,5,6,7,8,9,10].map(function(n){
+      return '<div class="dweek-score-btn'+(rec.score===n?' selected':'')+'" onclick="dashSetScore('+n+')">'+n+'</div>';
+    }).join('')+
+    '</div>'+
+    '<div class="dweek-intention-label">Intention for next week</div>'+
+    '<textarea class="dweek-intention-input" rows="2" placeholder="What is the one most important thing to achieve?" oninput="dashSetIntention(this.value)">'+esc(rec.intention||'')+'</textarea>'+
+    '<div class="dweek-expand-toggle" onclick="dashToggleExpand()" id="dweek-toggle">Show full weekly review ▾</div>'+
+    '<span class="dweek-journal-link" onclick="switchTab(\'journal\')">See past reviews in the Journal →</span>'+
+    '<div class="dweek-expanded" id="dweek-expanded">'+
+      CEO_PROMPTS.map(function(p) {
+        return '<div style="margin-bottom:14px">'+
+          '<div class="dweek-intention-label">'+p.title+'</div>'+
+          '<div style="font-size:12px;color:var(--text2);margin-bottom:6px;font-style:italic">'+p.prompt+'</div>'+
+          '<textarea class="dweek-intention-input" rows="2" placeholder="Write here…" oninput="ceoSave(\''+key+'\',\''+p.key+'\',this.value)">'+esc(rec[p.key]||'')+'</textarea>'+
+        '</div>';
+      }).join('')+
+    '</div>'+
+  '</div>';
+  document.getElementById('dash-week-panel').innerHTML = html;
+}
+
+function dashSetScore(n) {
+  var key = getWeekKey(dashWeekDate);
+  if (!state.ceo) state.ceo={};
+  if (!state.ceo[key]) state.ceo[key]={};
+  state.ceo[key].score = n;
+  renderDashWeekPanel(); saveState();
+}
+
+function dashSetIntention(val) {
+  var key = getWeekKey(dashWeekDate);
+  if (!state.ceo) state.ceo={};
+  if (!state.ceo[key]) state.ceo[key]={};
+  state.ceo[key].intention = val;
+  clearTimeout(window._dashTimer);
+  window._dashTimer = setTimeout(saveState, 700);
+}
+
+function dashToggleExpand() {
+  var el = document.getElementById('dweek-expanded');
+  var toggle = document.getElementById('dweek-toggle');
+  var isOpen = el.classList.toggle('open');
+  toggle.textContent = isOpen ? 'Hide full weekly review ▴' : 'Show full weekly review ▾';
+}
+
+// ── CEO REVIEW PROMPTS (used inside Dashboard's expanded panel) ──────────────
+var CEO_PROMPTS = [
+  { key:'wins',     title:'Wins this week',          prompt:'What went well? What moved forward?' },
+  { key:'misses',   title:'Misses and gaps',          prompt:'What did not happen? Where did focus slip?' },
+  { key:'carry',    title:'Carry-forwards',           prompt:'What unfinished tasks move into next week?' },
+  { key:'learning', title:'Key learning',             prompt:'What did this week teach you about how you operate?' }
+];
+
+function ceoSave(key, field, val) {
+  if (!state.ceo) state.ceo={};
+  if (!state.ceo[key]) state.ceo[key]={};
+  state.ceo[key][field] = val;
+  clearTimeout(window._ceoTimer);
+  window._ceoTimer = setTimeout(saveState, 700);
+}
+
+// ── WEEKLY WORKPLAN RENDER ─────────────────────────────────────────────────────
+function renderWpSummary(weekKey, savedData) {
+  var totalDone=0, totalAll=0;
+  var cards = WP_SECTIONS.map(function(sec) {
+    var tasks = savedData[sec.key] || [];
+    var done  = tasks.filter(function(t){ return t.done; }).length;
+    var total = tasks.length;
+    var pct   = total ? Math.round(done/total*100) : 0;
+    var status = tlStatus(done, total);
+    totalDone += done; totalAll += total;
+    return '<div class="tl-card">'+
+      '<div class="tl-header">'+
+        '<div class="tl-dot" style="background:'+tlColor(status)+'"></div>'+
+        '<div class="tl-section-name">'+sec.label+'</div>'+
+      '</div>'+
+      '<div class="tl-score">'+pct+'<span style="font-size:16px;font-weight:400;color:var(--text3)">%</span></div>'+
+      '<div class="tl-score-label">'+done+' of '+total+' tasks</div>'+
+      '<div class="tl-lights">'+
+        '<span class="tl-pill '+tlPillClass(status)+'">&#9679; '+tlLabel(status)+'</span>'+
+      '</div>'+
+    '</div>';
+  });
+
+  var overallPct = totalAll ? Math.round(totalDone/totalAll*100) : 0;
+  var overallStatus = tlStatus(totalDone, totalAll);
+  var barColor = tlColor(overallStatus);
+  var overallMsg = overallPct===100 ? 'Outstanding week — fully complete!' :
+                   overallPct>=70  ? 'Strong progress — keep the momentum' :
+                   overallPct>=40  ? 'Good start — push through the remaining tasks' :
+                   overallPct>0    ? 'Getting going — focus on one section at a time' :
+                                     'Week not started yet';
+
+  document.getElementById('wp-summary').innerHTML =
+    '<div class="tl-overall">'+
+      '<div class="tl-overall-score" style="color:'+barColor+'">'+overallPct+'%</div>'+
+      '<div class="tl-overall-bar-wrap">'+
+        '<div class="tl-overall-label">Week completion</div>'+
+        '<div class="tl-bar-bg"><div class="tl-bar-fill" style="width:'+overallPct+'%;background:'+barColor+'"></div></div>'+
+        '<div class="tl-overall-sub">'+overallMsg+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="tl-summary">'+cards.join('')+'</div>';
+}
+
+// Returns the saved copy of a week's tasks, creating it from the plan the first time
+function wpEnsureWeek(date) {
+  var wd = getWeekData(date);
+  if (!state.workplan) state.workplan = {};
+  if (!state.workplan[wd.key]) {
+    state.workplan[wd.key] = {};
+    WP_SECTIONS.forEach(function(s) {
+      state.workplan[wd.key][s.key] = (wd.data[s.key]||[]).map(function(t) {
+        return { pillar:t.pillar, text:t.text, done:false, flag:false };
+      });
+    });
+  }
+  return state.workplan[wd.key];
+}
+
+function renderWorkplan() {
+  var key   = getWeekKey(wpCurrentDate);
+  var saved = wpEnsureWeek(wpCurrentDate);
+
+  document.getElementById('wp-week-label').textContent  = getWeekLabel(wpCurrentDate);
+  document.getElementById('wp-quarter-label').textContent = getQuarterLabel(wpCurrentDate);
+  var todayKey = getWeekKey(new Date());
+  var todayBtn = document.getElementById('wp-today-btn');
+  todayBtn.style.opacity = key===todayKey ? '0.35' : '1';
+  todayBtn.style.pointerEvents = key===todayKey ? 'none' : 'auto';
+
+  renderWpSummary(key, saved);
+
+  var container = document.getElementById('wp-sections');
+  container.innerHTML = WP_SECTIONS.map(function(sec) {
+    var tasks = saved[sec.key] || [];
+    var done  = tasks.filter(function(t){ return t.done; }).length;
+    var pct   = tasks.length ? Math.round(done/tasks.length*100) : 0;
+    var status = tlStatus(done, tasks.length);
+
+    return '<div class="wp-card">'+
+      '<div class="wp-card-header">'+
+        '<div class="wp-dot" style="background:'+sec.color+'"></div>'+
+        '<div class="wp-card-title">'+sec.label+'</div>'+
+        '<span class="tl-pill '+tlPillClass(status)+'" style="margin-right:6px">&#9679; '+tlLabel(status)+'</span>'+
+        '<span class="wp-count" style="background:'+sec.bg+';color:'+sec.tc+'">'+done+'/'+tasks.length+'</span>'+
+      '</div>'+
+      '<div class="wp-tasks">'+
+        tasks.map(function(t,i) {
+          return '<div class="wp-task'+(t.done?' done':'')+'">'+
+            '<div class="circle-check'+(t.done?' on':'')+'" onclick="wpToggle(\''+key+'\',\''+sec.key+'\','+i+')"></div>'+
+            '<div style="flex:1;min-width:0">'+
+              '<div style="font-size:10px;color:var(--text3);margin-bottom:2px">'+esc(t.pillar||'')+'</div>'+
+              '<span class="wp-task-txt" contenteditable="true" onblur="wpEdit(\''+key+'\',\''+sec.key+'\','+i+',this.textContent)">'+esc(t.text)+'</span>'+
+            '</div>'+
+            '<span class="star-btn'+(t.flag?' flagged':'')+'" onclick="wpFlag(\''+key+'\',\''+sec.key+'\','+i+')" title="Flag as high priority">&#9733;</span>'+
+            '<span class="task-del" onclick="wpDelete(\''+key+'\',\''+sec.key+'\','+i+')" title="Remove">&times;</span>'+
+          '</div>';
+        }).join('')+
+        '<div class="wp-add-row">'+
+          '<input type="text" class="wp-add-input" id="wp-inp-'+sec.key+'" placeholder="Add a task for this week…" onkeydown="if(event.key===\'Enter\')wpAdd(\''+key+'\',\''+sec.key+'\')">'+
+          '<button class="wp-add-mini" onclick="wpAdd(\''+key+'\',\''+sec.key+'\')">+</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="prog-section">'+
+        '<div class="prog-meta"><span>Progress</span><span>'+pct+'%</span></div>'+
+        '<div class="prog-bg"><div class="prog-fill" style="width:'+pct+'%;background:'+sec.color+'"></div></div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+// ── WORKPLAN ACTIONS ──────────────────────────────────────────────────────────
+function wpToggle(wk,sk,i){ wpGetTasks(wk,sk)[i].done=!wpGetTasks(wk,sk)[i].done; renderWorkplan(); renderPrioritySurface(); renderDashboard(); saveState(); }
+function wpFlag(wk,sk,i){ wpGetTasks(wk,sk)[i].flag=!wpGetTasks(wk,sk)[i].flag; renderWorkplan(); renderPrioritySurface(); renderDashboard(); saveState(); }
+function wpEdit(wk,sk,i,txt){ var t=wpGetTasks(wk,sk)[i]; if(t&&txt.trim()){t.text=txt.trim();saveState();} }
+function wpAdd(wk,sk){ var inp=document.getElementById('wp-inp-'+sk); var txt=inp.value.trim(); if(!txt)return; wpGetTasks(wk,sk).push({pillar:'',text:txt,done:false,flag:false}); inp.value=''; renderWorkplan(); saveState(); }
+function wpDelete(wk,sk,i){ wpGetTasks(wk,sk).splice(i,1); renderWorkplan(); renderPrioritySurface(); saveState(); }
+
+function wpGetTasks(wk,sk) {
+  if (!state.workplan) state.workplan={};
+  if (!state.workplan[wk]) state.workplan[wk]={};
+  if (!state.workplan[wk][sk]) state.workplan[wk][sk]=[];
+  return state.workplan[wk][sk];
+}
+
+// ── PRIORITY SURFACE (Today tab) ──────────────────────────────────────────────
+function renderPrioritySurface() {
+  var el = document.getElementById('priority-surface');
+  if (!state.workplan) { el.innerHTML=''; return; }
+  var thisWeek = getWeekKey(new Date());
+  var flagged = [];
+  Object.keys(state.workplan).sort().forEach(function(wk) {
+    WP_SECTIONS.forEach(function(sec) {
+      var tasks = state.workplan[wk][sec.key] || [];
+      tasks.forEach(function(t, i) {
+        if (t.flag && !t.done) flagged.push({ wk:wk, sec:sec, t:t, i:i });
+      });
+    });
+  });
+  if (!flagged.length) { el.innerHTML=''; return; }
+  el.innerHTML = '<div class="priority-surface">'+
+    '<div class="priority-surface-title">&#9733; High Priority — Flagged from Workplan</div>'+
+    flagged.map(function(f) {
+      return '<div class="priority-item">'+
+        '<div class="circle-check" title="Mark done" onclick="wpToggle(\''+f.wk+'\',\''+f.sec.key+'\','+f.i+')"></div>'+
+        '<span class="priority-source">'+f.sec.label+'</span>'+
+        '<span style="font-size:13px;color:var(--text);flex:1">'+esc(f.t.text)+
+          (f.wk!==thisWeek ? ' <span class="task-from">week of '+weekLabelFromKey(f.wk)+'</span>' : '')+
+        '</span>'+
+      '</div>';
+    }).join('')+
+  '</div>';
+}
+
+</script>
+<script>
+/* ===== app.js ===== */
+// ── STATE ─────────────────────────────────────────────────────────────────────
+// Version 4: one list per day, a dated journal, ticks saved by goal name,
+// and backup / restore.
+var STORE_KEY      = 'anne-cmd-v3';               // same key as before, so nothing is lost
+var PRE_UPGRADE    = 'anne-cmd-v3-before-upgrade'; // untouched copy of the old data
+var PRE_RESTORE    = 'anne-cmd-v3-before-restore'; // copy taken before any restore
+var LAST_BACKUP    = 'anne-cmd-last-backup';
+var SCHEMA         = 4;
+
+function freshState() {
+  return {
+    schema:       SCHEMA,
+    days:         {},   // 'YYYY-MM-DD' -> { tasks:[], reflection:'' }
+    checks:       {},   // 'sectionId::goal text' -> true
+    openSections: {},
+    workplan:     {},
+    ceo:          {},
+    carryHandled: {}    // 'YYYY-MM-DD' -> true once its leftovers are dealt with
+  };
+}
+
+var state = freshState();
+var _saveTimer = null;
+var _refTimer  = null;
+var _currentDay = null;
+
+// ── DATES ─────────────────────────────────────────────────────────────────────
+function dayKey(d) {
+  d = d || new Date();
+  var m = d.getMonth()+1, day = d.getDate();
+  return d.getFullYear()+'-'+(m<10?'0'+m:m)+'-'+(day<10?'0'+day:day);
+}
+function dateFromDayKey(k) {
+  var p = k.split('-');
+  return new Date(+p[0], +p[1]-1, +p[2]);
+}
+function fmtDayLong(k) {
+  return dateFromDayKey(k).toLocaleDateString('en-KE',{ weekday:'long', day:'numeric', month:'long' });
+}
+function fmtDayShort(k) {
+  return dateFromDayKey(k).toLocaleDateString('en-KE',{ weekday:'short', day:'numeric', month:'short' });
+}
+
+function getDay(k) {
+  if (!state.days[k]) state.days[k] = { tasks:[], reflection:'' };
+  if (!state.days[k].tasks) state.days[k].tasks = [];
+  return state.days[k];
+}
+function today() { return getDay(dayKey()); }
+
+// ── GOAL TICKS (saved by name, not position) ─────────────────────────────────
+function goalKey(secId, text) { return secId+'::'+text; }
+
+// ── UPGRADE OLD DATA ──────────────────────────────────────────────────────────
+// Earlier versions kept one never-ending task list and one reflection,
+// and saved goal ticks by position ("pg1-3"). This converts them once.
+function migrate(s) {
+  var out = freshState();
+  ['openSections','workplan','ceo','carryHandled','days'].forEach(function(k){
+    if (s[k] && typeof s[k]==='object') out[k] = s[k];
+  });
+
+  if (s.schema >= SCHEMA) {
+    out.checks = s.checks || {};
+    return out;
+  }
+
+  // Goal ticks: "pg1-3" -> "pg1::<text of goal 3>"
+  var bySec = {};
+  Object.keys(GOALS).forEach(function(tab){
+    GOALS[tab].forEach(function(sec){ bySec[sec.id] = sec; });
+  });
+  Object.keys(s.checks || {}).forEach(function(k){
+    if (!s.checks[k]) return;
+    if (k.indexOf('::') > -1) { out.checks[k] = true; return; }
+    var m = k.match(/^(.+)-(\d+)$/);
+    if (m && bySec[m[1]] && bySec[m[1]].tasks[+m[2]] !== undefined) {
+      out.checks[goalKey(m[1], bySec[m[1]].tasks[+m[2]])] = true;
+    }
+  });
+
+  // The old single task list and reflection move into today
+  var t = dayKey();
+  if ((s.tasks && s.tasks.length) || s.reflection) {
+    out.days[t] = out.days[t] || { tasks:[], reflection:'' };
+    out.days[t].tasks = (s.tasks || []).concat(out.days[t].tasks || []);
+    if (s.reflection) out.days[t].reflection = s.reflection;
+  }
+  return out;
+}
+
+// ── PERSISTENCE ───────────────────────────────────────────────────────────────
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return;
+    var parsed = JSON.parse(raw);
+    if (!(parsed.schema >= SCHEMA) && !localStorage.getItem(PRE_UPGRADE)) {
+      localStorage.setItem(PRE_UPGRADE, raw);   // safety copy, never overwritten
+    }
+    state = migrate(parsed);
+    saveState(true);
+  } catch(e) {}
+}
+
+function saveState(quiet) {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    if (!quiet) flashSaved();
+  } catch(e) {
+    var pill = document.getElementById('save-pill');
+    if (pill) { pill.textContent = '⚠ Could not save'; pill.classList.add('show'); }
+  }
+}
+
+function flashSaved() {
+  var pill = document.getElementById('save-pill');
+  pill.textContent = '✓ Saved';
+  pill.classList.add('show');
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(function(){ pill.classList.remove('show'); }, 2000);
+}
+
+// ── BACKUP & RESTORE ──────────────────────────────────────────────────────────
+function downloadBackup() {
+  var payload = { app:'anne-command-centre', version:SCHEMA, exportedAt:new Date().toISOString(), state:state };
+  var blob = new Blob([JSON.stringify(payload, null, 1)], { type:'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'command-centre-backup-'+dayKey()+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  try { localStorage.setItem(LAST_BACKUP, new Date().toISOString()); } catch(e) {}
+  renderBackupStatus();
+  renderBackupNudge();
+}
+
+function chooseBackupFile() { document.getElementById('restore-file').click(); }
+
+function restoreBackup(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function() {
+    input.value = '';
+    var data;
+    try { data = JSON.parse(reader.result); } catch(e) {
+      alertBox('That file could not be read. Please choose a backup file that ends in .json.');
+      return;
+    }
+    var incoming = data && data.state ? data.state : data;
+    if (!incoming || typeof incoming!=='object' || !(incoming.checks || incoming.workplan || incoming.days || incoming.tasks)) {
+      alertBox('That file does not look like a Command Centre backup.');
+      return;
+    }
+    var when = data.exportedAt ? new Date(data.exportedAt).toLocaleString('en-KE',{ day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }) : 'an unknown date';
+    if (!confirm('Restore the backup from '+when+'?\n\nThis replaces everything currently in this browser. A copy of what is here now will be kept just in case.')) return;
+    try { localStorage.setItem(PRE_RESTORE, JSON.stringify(state)); } catch(e) {}
+    state = migrate(incoming);
+    saveState();
+    renderAll();
+    alertBox('Backup restored.');
+  };
+  reader.readAsText(file);
+}
+
+function alertBox(msg) { window.alert(msg); }
+
+function daysSinceBackup() {
+  var v = null;
+  try { v = localStorage.getItem(LAST_BACKUP); } catch(e) {}
+  if (!v) return null;
+  return Math.floor((Date.now() - new Date(v).getTime()) / 86400000);
+}
+
+function renderBackupStatus() {
+  var el = document.getElementById('backup-status');
+  if (!el) return;
+  var d = daysSinceBackup();
+  el.textContent = d===null ? 'No backup yet' : d===0 ? 'Last backup: today' : d===1 ? 'Last backup: yesterday' : 'Last backup: '+d+' days ago';
+}
+
+function hasAnyData() {
+  return Object.keys(state.checks).length || Object.keys(state.days).length || Object.keys(state.ceo).length;
+}
+
+function renderBackupNudge() {
+  var el = document.getElementById('backup-nudge');
+  if (!el) return;
+  var d = daysSinceBackup();
+  if (!hasAnyData() || (d!==null && d<7)) { el.innerHTML=''; return; }
+  el.innerHTML = '<div class="nudge">'+
+    '<div class="nudge-text">'+(d===null ? 'You have not made a backup yet.' : 'Your last backup was '+d+' days ago.')+
+    ' Your plans live only in this browser — a backup keeps them safe.</div>'+
+    '<button class="nudge-btn" onclick="downloadBackup()">Download backup</button>'+
+  '</div>';
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function init() {
+  loadState();
+  _currentDay = dayKey();
+  renderAll();
+  // If the app stays open past midnight, roll over to the new day
+  document.addEventListener('visibilitychange', checkNewDay);
+  window.addEventListener('focus', checkNewDay);
+  setInterval(checkNewDay, 60000);
+}
+
+function checkNewDay() {
+  if (dayKey() !== _currentDay) { _currentDay = dayKey(); renderAll(); }
+}
+
+function renderAll() {
+  var h = new Date().getHours();
+  var g = h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  document.getElementById('greeting').innerHTML = g+', <em>Anne</em>';
+  document.getElementById('dateline').textContent = new Date().toLocaleDateString('en-KE',{
+    weekday:'long',year:'numeric',month:'long',day:'numeric'
+  });
+  document.getElementById('reflection').value = today().reflection || '';
+
+  renderBackupStatus();
+  renderBackupNudge();
+  renderDashboard();
+  renderTasks();
+  renderCarryForward();
+  renderPrioritySurface();
+  renderGoals('personal');
+  renderGoals('ayte');
+  renderGoals('enf');
+  renderGoals('accessnav');
+  renderWorkplan();
+  renderJournal();
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  var tabs = ['dashboard','today','workplan','journal','personal','ayte','enf','accessnav'];
+  tabs.forEach(function(t) {
+    document.getElementById('panel-'+t).classList.toggle('active', t===tab);
+    document.getElementById('nav-'+t).classList.toggle('active', t===tab);
+  });
+  if (tab==='dashboard') renderDashboard();
+  if (tab==='workplan')  renderWorkplan();
+  if (tab==='journal')   renderJournal();
+  if (tab==='today')     { renderTasks(); renderCarryForward(); renderPrioritySurface(); }
+  window.scrollTo(0,0);
+}
+
+// ── TODAY TASKS ───────────────────────────────────────────────────────────────
+function addTask() {
+  var inp = document.getElementById('task-input');
+  var txt = inp.value.trim(); if(!txt) return;
+  today().tasks.push({ id:Date.now(), text:txt, ven:document.getElementById('task-ven').value, done:false });
+  inp.value = '';
+  renderTasks(); saveState();
+}
+
+function toggleTask(id) {
+  var t = today().tasks.find(function(x){ return x.id===id; });
+  if (t) { t.done=!t.done; renderTasks(); saveState(); }
+}
+
+function deleteTask(id) {
+  var d = today();
+  d.tasks = d.tasks.filter(function(x){ return x.id!==id; });
+  renderTasks(); saveState();
+}
+
+function renderTasks() {
+  var tasks = today().tasks;
+  var done  = tasks.filter(function(t){ return t.done; }).length;
+  var total = tasks.length;
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-left').textContent = total-done;
+  document.getElementById('s-pct').textContent  = total ? Math.round(done/total*100)+'%' : '0%';
+
+  var list = document.getElementById('task-list');
+  if (!tasks.length) {
+    list.innerHTML = '<div class="empty">No priorities yet — add one above</div>';
+    return;
+  }
+  list.innerHTML = tasks.map(function(t) {
+    var vc = VEN_COLORS[t.ven] || VEN_COLORS.personal;
+    return '<div class="task-item'+(t.done?' done':'')+'">'+
+      '<div class="circle-check'+(t.done?' on':'')+'" onclick="toggleTask('+t.id+')"></div>'+
+      '<span class="task-badge" style="background:'+vc.bg+';color:'+vc.color+'">'+vc.label+'</span>'+
+      '<span class="task-text">'+esc(t.text)+
+        (t.from ? '<span class="task-from">from '+fmtDayShort(t.from)+'</span>' : '')+
+      '</span>'+
+      '<span class="task-del" onclick="deleteTask('+t.id+')" title="Remove">&times;</span>'+
+    '</div>';
+  }).join('');
+}
+
+// ── CARRY FORWARD ─────────────────────────────────────────────────────────────
+// Unfinished tasks from earlier days (last 14 days) are offered, not forced.
+function leftovers() {
+  var t = dayKey();
+  var cutoff = dayKey(new Date(Date.now() - 14*86400000));
+  var items = [];
+  Object.keys(state.days).sort().forEach(function(k) {
+    if (k >= t || k < cutoff || state.carryHandled[k]) return;
+    state.days[k].tasks.forEach(function(task) {
+      if (!task.done && !task.carried) items.push({ day:k, task:task });
+    });
+  });
+  return items;
+}
+
+function renderCarryForward() {
+  var el = document.getElementById('carry-forward');
+  if (!el) return;
+  var items = leftovers();
+  if (!items.length) { el.innerHTML=''; return; }
+  el.innerHTML = '<div class="carry-card">'+
+    '<div class="carry-title">Unfinished from earlier — bring forward?</div>'+
+    items.map(function(it) {
+      var vc = VEN_COLORS[it.task.ven] || VEN_COLORS.personal;
+      return '<div class="carry-item">'+
+        '<span class="task-badge" style="background:'+vc.bg+';color:'+vc.color+'">'+vc.label+'</span>'+
+        '<span class="carry-text">'+esc(it.task.text)+' <span class="task-from">'+fmtDayShort(it.day)+'</span></span>'+
+        '<button class="carry-mini" onclick="carryOne(\''+it.day+'\','+it.task.id+')">Bring</button>'+
+        '<button class="carry-mini ghost" onclick="dropOne(\''+it.day+'\','+it.task.id+')">Drop</button>'+
+      '</div>';
+    }).join('')+
+    '<div class="carry-actions">'+
+      '<button class="add-btn" onclick="carryAll()">Bring all forward</button>'+
+      '<button class="carry-mini ghost" onclick="letGoAll()">Let them go</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function findTask(day, id) {
+  var d = state.days[day]; if (!d) return null;
+  return d.tasks.find(function(x){ return x.id===id; }) || null;
+}
+
+function carryTask(day, task) {
+  task.carried = true;
+  today().tasks.push({ id:Date.now()+Math.floor(Math.random()*1000), text:task.text, ven:task.ven, done:false, from:task.from || day });
+}
+
+function carryOne(day, id) {
+  var t = findTask(day, id); if (t) carryTask(day, t);
+  renderTasks(); renderCarryForward(); saveState();
+}
+function dropOne(day, id) {
+  var t = findTask(day, id); if (t) t.carried = true;   // marked as dealt with; still visible in the journal
+  renderCarryForward(); saveState();
+}
+function carryAll() {
+  leftovers().forEach(function(it){ carryTask(it.day, it.task); });
+  renderTasks(); renderCarryForward(); saveState();
+}
+function letGoAll() {
+  leftovers().forEach(function(it){ state.carryHandled[it.day] = true; });
+  renderCarryForward(); saveState();
+}
+
+// ── GOAL SECTIONS ─────────────────────────────────────────────────────────────
+function renderGoals(tab) {
+  var container = document.getElementById(tab+'-list');
+  if (!container) return;
+  container.innerHTML = GOALS[tab].map(function(sec) {
+    var done  = sec.tasks.filter(function(t){ return state.checks[goalKey(sec.id,t)]; }).length;
+    var pct   = sec.tasks.length ? Math.round(done/sec.tasks.length*100) : 0;
+    var isOpen = state.openSections[sec.id] !== false;
+    var status = tlStatus(done, sec.tasks.length);
+    return '<div class="goal-card">'+
+      '<div class="goal-header" onclick="toggleSection(\''+sec.id+'\',\''+tab+'\')">'+
+        '<div class="goal-color-dot" style="background:'+sec.color+'"></div>'+
+        '<div class="goal-title-text">'+esc(sec.title)+'</div>'+
+        '<span class="tl-pill '+tlPillClass(status)+'" style="margin-right:6px;font-size:10px">'+tlLabel(status)+'</span>'+
+        '<span class="goal-count" style="background:'+sec.bg+';color:'+sec.tc+'">'+done+' / '+sec.tasks.length+'</span>'+
+        '<span class="goal-chevron'+(isOpen?' open':'')+'">&#9662;</span>'+
+      '</div>'+
+      '<div class="goal-tasks'+(isOpen?' open':'')+'">'+
+        sec.tasks.map(function(t,i){
+          var on = state.checks[goalKey(sec.id,t)];
+          return '<div class="goal-task'+(on?' done':'')+'">'+
+            '<div class="circle-check'+(on?' on':'')+'" onclick="toggleCheck(\''+tab+'\',\''+sec.id+'\','+i+')"></div>'+
+            '<span class="goal-task-txt">'+esc(t)+'</span>'+
+          '</div>';
+        }).join('')+
+      '</div>'+
+      '<div class="prog-section">'+
+        '<div class="prog-meta"><span>Progress</span><span>'+pct+'%</span></div>'+
+        '<div class="prog-bg"><div class="prog-fill" style="width:'+pct+'%;background:'+sec.color+'"></div></div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function toggleSection(id,tab) {
+  state.openSections[id] = state.openSections[id]!==false ? false : true;
+  renderGoals(tab); saveState();
+}
+
+function toggleCheck(tab, secId, i) {
+  var sec = GOALS[tab].find(function(s){ return s.id===secId; });
+  if (!sec) return;
+  var k = goalKey(secId, sec.tasks[i]);
+  if (state.checks[k]) delete state.checks[k]; else state.checks[k] = true;
+  renderGoals(tab);
+  renderDashboard();
+  saveState();
+}
+
+// ── REFLECTION ────────────────────────────────────────────────────────────────
+function schedSave() {
+  today().reflection = document.getElementById('reflection').value;
+  clearTimeout(_refTimer);
+  _refTimer = setTimeout(saveState, 700);
+}
+
+// ── JOURNAL ───────────────────────────────────────────────────────────────────
+// Every week that has a review or any daily entries, newest first.
+function renderJournal() {
+  var el = document.getElementById('journal-list');
+  if (!el) return;
+  var weeks = {};
+  function wk(key) { return weeks[key] || (weeks[key] = { days:[], review:null }); }
+
+  Object.keys(state.days).forEach(function(k) {
+    var d = state.days[k];
+    if (!(d.reflection && d.reflection.trim()) && !d.tasks.length) return;
+    var w = wk(getWeekKey(dateFromDayKey(k)));
+    w.days.push(k);
+    w.monday = w.monday || getMondayOf(dateFromDayKey(k));
+  });
+  Object.keys(state.ceo || {}).forEach(function(k) {
+    var r = state.ceo[k];
+    var has = r && (r.score || ['intention','wins','misses','carry','learning'].some(function(f){ return r[f] && r[f].trim(); }));
+    if (has) wk(k).review = r;
+  });
+
+  var keys = Object.keys(weeks).sort().reverse();
+  if (!keys.length) {
+    el.innerHTML = '<div class="empty">Your journal fills up as you write daily reflections and weekly reviews.</div>';
+    return;
+  }
+
+  el.innerHTML = keys.map(function(k) {
+    var w = weeks[k];
+    var label = w.monday ? getWeekLabel(w.monday) : weekLabelFromKey(k);
+    var html = '<div class="journal-week">'+
+      '<div class="journal-week-head"><span class="journal-week-label">Week of '+label+'</span>'+
+        (w.review && w.review.score ? '<span class="journal-score">'+w.review.score+'/10</span>' : '')+
+      '</div>';
+
+    if (w.review) {
+      var r = w.review;
+      var parts = [['intention','Intention for next week']].concat(CEO_PROMPTS.map(function(p){ return [p.key, p.title]; }));
+      var body = parts.filter(function(p){ return r[p[0]] && r[p[0]].trim(); }).map(function(p){
+        return '<div class="journal-field"><div class="journal-field-label">'+p[1]+'</div><div class="journal-field-text">'+esc(r[p[0]])+'</div></div>';
+      }).join('');
+      if (body) html += '<div class="journal-review">'+body+'</div>';
+    }
+
+    w.days.sort().reverse().forEach(function(dk) {
+      var d = state.days[dk];
+      var done = d.tasks.filter(function(t){ return t.done; }).length;
+      html += '<div class="journal-day">'+
+        '<div class="journal-day-head"><span>'+fmtDayLong(dk)+'</span>'+
+          (d.tasks.length ? '<span class="journal-day-stat">'+done+' of '+d.tasks.length+' done</span>' : '')+
+        '</div>'+
+        (d.reflection && d.reflection.trim() ? '<div class="journal-reflection">'+esc(d.reflection)+'</div>' : '')+
+      '</div>';
+    });
+    return html+'</div>';
+  }).join('');
+}
+
+function weekLabelFromKey(k) {
+  // '2026-W50' -> date label, via the Monday of that ISO week
+  var p = k.split('-W'), y = +p[0], w = +p[1];
+  var jan4 = new Date(y, 0, 4);
+  var monday = getMondayOf(jan4);
+  monday.setDate(monday.getDate() + (w-1)*7);
+  return getWeekLabel(monday);
+}
+
+// ── UTILITY ───────────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
